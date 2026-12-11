@@ -64,7 +64,7 @@ const RESUMED_TOAST_MS = 5000;
 // The terminal's colours and font are CSS custom properties (style.css, #term).
 const SGR = { ok: "\x1b[32m", warn: "\x1b[33m", fail: "\x1b[31m", busy: "\x1b[36m", dim: "\x1b[2m", gray: "\x1b[90m", bold: "\x1b[1m", off: "\x1b[0m" };
 
-/** The gnxkernel mark (public/gnxkernel.svg), an uppercase G, adapted to 10×8 half blocks. */
+/** The GNX mark (public/gnx.svg), an uppercase G, adapted to 10×8 half blocks. */
 const MARK_CELLS = ((art: string[]) => {
 	const lines: string[] = [];
 	for (let y = 0; y < art.length; y += 2) {
@@ -475,7 +475,7 @@ export function start(): void {
 		live = `[${SGR.busy}${t}${SGR.off}]${a}${b && `${SGR.gray}${b}${SGR.off}`}`;
 		if (!quietResume) write(`\r\x1b[K${live}`);
 	}
-	hostLine(`${SGR.bold}gnxkernel${SGR.off} ${SGR.dim}· Linux on WebAssembly${SGR.off}\r\n`);
+	hostLine(`${SGR.bold}GNX${SGR.off} ${SGR.dim}· Linux on WebAssembly${SGR.off}\r\n`);
 	ok("Checked browser features", ui.stageTime("preflight"));
 
 	// --- console output ------------------------------------------------------------
@@ -569,7 +569,7 @@ export function start(): void {
 	function watchUser(t: string) {
 		if (safeSeen && baseSeen) return;
 		userTail = (userTail + t).slice(-2048);
-		const rs = baseSeen ? null : /unkernel base shell \([^)\r\n]*\): ([^\r\n]*)\r?\n/.exec(userTail);
+		const rs = baseSeen ? null : /(?:GNX|unkernel) base shell \([^)\r\n]*\): ([^\r\n]*)\r?\n/.exec(userTail);
 		if (rs) {
 			baseSeen = true;
 			const reason = plain(rs[1]!);
@@ -632,7 +632,7 @@ export function start(): void {
 			const ms = performance.now() - t0Download;
 			const rate = `${(d.loaded / 1048576 / Math.max(ms / 1000, 0.001)).toFixed(1)} MiB/s`;
 			ui.stage("kernel", "done", `${d.url} · ${fmtMiB(d.loaded)} · ${rate}`);
-			ok(`Downloaded ${smp ? "unkernel-smp.wasm" : "unkernel.wasm"}, ${fmtMiB(d.loaded)}`, ms);
+			ok(`Downloaded ${smp ? "SMP kernel" : "kernel"}, ${fmtMiB(d.loaded)}`, ms);
 			// The kernel compiles while it downloads (compileStreaming); what is left shows as the compile step.
 			ui.stage("compile", "active");
 			ui.setState("booting", "Compiling");
@@ -1582,6 +1582,11 @@ export function start(): void {
 		const log = (m: string) => {
 			console.log(m);
 			ui.hostLog(m);
+			// Both network modes send the SDK's handshake and disconnect logs here.
+			if (m.startsWith("[net] wisp ")) {
+				if (m.startsWith("[net] wisp connected:")) ui.networkStatus("online");
+				else if (m.endsWith(" unavailable; guest network offline") || m === "[net] wisp connection closed") ui.networkStatus("offline");
+			}
 			if (distro && !distroReadFailed && /^\[host\] block: wda op 0 /.test(m)) {
 				distroReadFailed = true;
 				KW.report("distro", `Reading the ${distro.name} image failed: the guest gets I/O errors from its root. If the image was rebuilt or the server stopped, reload the page.`, m, false);

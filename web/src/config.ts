@@ -209,7 +209,7 @@ export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** The GNX source, linked from About and the boot notes. */
-export const PROJECT_REPO = "https://github.com/mayas-alas/gnxkernel";
+export const PROJECT_REPO = "https://github.com/mayas-alas/quetzal";
 
 /** The data disk sizes Settings offers, in GiB; the first is the default (the template's size). */
 export const DATA_SIZES: readonly number[] = [4, 8, 16, 32, 64];

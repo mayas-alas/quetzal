@@ -160,6 +160,7 @@ export function createUi(cfg: Config) {
 		checks: [], errors: [], fatal: null,
 		toast: null,
 		dataStatus: "Not attached yet.", disk: null,
+		networkStatus: cfg.net ? "checking" : "off",
 		safeNote: cfg.root === "initramfs" && cfg.distro
 			? `Safe mode: the root is the plain ${imageName} (kw.root=initramfs, until you leave safe mode); /data is mounted as usual and your root changes stay in ${upperDir}. kw-overlay status explains, sudo kw-overlay discard starts over from the image.`
 			: null,
@@ -188,7 +189,7 @@ export function createUi(cfg: Config) {
 		const cur = document.title;
 		const base = markPrefix && cur.startsWith(markPrefix) ? cur.slice(markPrefix.length) : cur;
 		markPrefix = prefix;
-		document.title = prefix + (base || "gnxkernel");
+		document.title = prefix + (base || "GNX");
 	};
 	$.subscribe(showMark);
 	showMark();
@@ -436,6 +437,7 @@ export function createUi(cfg: Config) {
 
 		/** The Data disk section's status line (boot.ts). */
 		dataStatus(text: string) { $.set({ dataStatus: text }); },
+		networkStatus(status: "online" | "offline") { $.set({ networkStatus: status }); },
 		/** The data disk's usage, for the top bar's disk meter and System (boot.ts, every 5 s). */
 		diskUsage(used: number, size: number, saved: boolean) {
 			const d = $.get().disk;
@@ -456,7 +458,7 @@ export function createUi(cfg: Config) {
 
 		/**
 		 * The base found no distro to boot and started its base shell (boot.ts
-		 * saw "unkernel base shell (...): <reason>").
+		 * saw the base shell's reason on the guest console).
 		 */
 		baseShell(reason: string) {
 			if (cfg.distro) {
@@ -543,7 +545,7 @@ export function createUi(cfg: Config) {
 	function diagText(): string {
 		const s = $.get();
 		const L: string[] = [];
-		L.push(`unkernel diagnostics, ${new Date().toISOString()}`);
+		L.push(`GNX diagnostics, ${new Date().toISOString()}`);
 		L.push(`url: ${location.href}`);
 		L.push(`state: ${s.state} (${s.label}) after ${fmtT(now())}`);
 		L.push(`config: mem=${cfg.memMiB} MiB (${cfg.memWhy})${KW.memActualMiB ? ` allocated=${KW.memActualMiB} MiB` : ""} kernel=${cfg.cpus > 1 ? cfg.kernelSmpUrl : cfg.kernelUrl} distro=${cfg.guest}${s.distro ? ` image=${s.distro.image || "?"} (${s.distro.url})` : ""} cmdline="${cfg.cmdline}"${cfg.worker ? " worker=1" : ""}${cfg.smpParam > 1 || cfg.cpus > 1 || cfg.smpWhy ? ` cpus=${cfg.cpus}${cfg.smpWhy ? ` (asked ${cfg.smpParam}: ${cfg.smpWhy})` : cfg.resumeCpus ? " (the suspended session's)" : ""}` : ""}`);

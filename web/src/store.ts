@@ -10,6 +10,12 @@ import type { KWError } from "./kw.ts";
 
 export type State = "checking" | "loading" | "booting" | "running" | "halted" | "error";
 export type CheckResult = "pass" | "fail" | "warn" | "info";
+export const NETWORK_LABEL = {
+	off: "Off",
+	checking: "Checking relay",
+	online: "Relay connected",
+	offline: "Offline",
+};
 /**
  * A section of the system apps (sysapps.ts): Settings has boot (Machine),
  * distro, storage, network, display, desktop, session, keys and about; System has
@@ -146,6 +152,7 @@ export interface UiState {
 	/** The toast (ui.toast()); `action`: its one button's label. */
 	toast: { msg: string; id: number; action?: string } | null;
 	dataStatus: string;
+	networkStatus: keyof typeof NETWORK_LABEL;
 	/** The data disk's blocks in use (non-zero, written at some point) and its size, in bytes; null: none. */
 	disk: { used: number; size: number; saved: boolean } | null;
 	/** The safe-mode explanation in the Data disk section, or null. */

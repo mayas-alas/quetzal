@@ -3,7 +3,13 @@
 
 # Primer ciclo: decisiones y aceptación
 
-[De la receta al enlace](alcance.html) fija el alcance y el contrato de GNX. El [README](../README.md) muestra cómo usar el PoC. Aquí quedan las decisiones de ingeniería que permiten pasar de ese PoC a Notas, Cómputo y el selector del escritorio.
+[De la receta al enlace](alcance.html) fija el alcance y el contrato de GNX. El [README](../README.md) y su [edición visual](../README.html) muestran cómo usar el PoC. Aquí quedan las decisiones de ingeniería que permiten pasar de ese PoC a Notas, Cómputo y el selector del escritorio.
+
+## Seguimiento de la entrega
+
+- **Entrega:** preview del PoC, no MVP cerrado, disponible en [GitHub Releases](https://github.com/mayas-alas/quetzal/releases). La [corrida 46064988630](https://github.com/mayas-alas/quetzal/actions/runs/46064988630) terminó con éxito y publicó la prerelease.
+- **Evidencia verificable:** el PoC ya comprobó Debian ARM64 efímero, el enlace local y la disponibilidad con LangGraph. La [prueba del paquete instalado](../cli/test/ingest.mjs) define las comprobaciones de ARM64, HTTP, LangGraph y cierre; Actions conserva sus resultados, mientras `BUILD.json` y `SHA256SUMS` identifican y verifican los artefactos de cada prerelease. Notas y su persistencia, el selector y Cómputo siguen pendientes.
+- **Siguiente prueba: Memos.** Tras preparar y comprobar systemd, cgroup v2, Podman y Quadlet, abrir Memos por HTTP, escribir una nota y recuperarla al reabrir una sesión guardada; repetir en efímero y comprobar que la nueva sesión empieza vacía.
 
 ## Puerta del PoC: Debian por enlace local
 
@@ -39,4 +45,4 @@ En [De la receta al enlace](alcance.html), la comparación se limita al motor y 
 - [Akuma PoC](https://github.com/netoneko/unkernel/blob/2d24bf4e352e1d9f12246e29e96ce52c257d94f9/poc/akuma/README.md), otro kernel sobre kwemu.
 - [Fork Wasmer: implementación y límites](https://github.com/jymchng/unkernel/blob/ab9d8150dc874e13a811deedf6f0cd2406892ec5/docs/architecture/native-runtime.md#11-implementation-status-as-built), un host nativo Rust para el kernel Linux.
 
-Las figuras usan la variante *full editorial* de [Diagram Design](https://github.com/cathrynlavery/diagram-design) y la paleta y familia tipográfica de [Quetzalcoatl](https://github.com/mayas-alas/quetzalcoatl/blob/main/config/web/index.html). El estado del build se consulta en [GNX ingest](https://github.com/mayas-alas/gnxkernel/actions/workflows/release.yml).
+La dirección visual del ciclo es *full editorial* de [Diagram Design](https://github.com/cathrynlavery/diagram-design), con la paleta y tipografía ya fijadas en [De la receta al enlace](alcance.html), procedentes de [Quetzalcoatl](https://github.com/mayas-alas/quetzalcoatl/blob/main/config/web/index.html). Esa edición es la referencia: no se rediseña ni se copia. El estado de la validación se consulta en [GNX ingest](https://github.com/mayas-alas/quetzal/actions/workflows/release.yml).

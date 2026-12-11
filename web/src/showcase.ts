@@ -106,7 +106,7 @@ async function caption(title: string, sub = "", opts: { card?: boolean; chapter?
 	if (warmOnly) return;
 	mount();
 	if (capEl!.hasAttribute("data-show")) await hideCaption();
-	capEl!.innerHTML = `${opts.logo ? '<img class="logo" src="/gnxkernel.svg" alt="">' : ""}${opts.chapter ? `<div class="n">${opts.chapter}</div>` : ""}<div class="t">${title}</div>${sub ? `<div class="s">${sub}</div>` : ""}`;
+	capEl!.innerHTML = `${opts.logo ? '<img class="logo" src="/gnx.svg" alt="">' : ""}${opts.chapter ? `<div class="n">${opts.chapter}</div>` : ""}<div class="t">${title}</div>${sub ? `<div class="s">${sub}</div>` : ""}`;
 	capEl!.toggleAttribute("data-card", !!opts.card);
 	dimEl!.toggleAttribute("data-show", !!opts.card);
 	capEl!.getBoundingClientRect(); // start the transition from the hidden state
@@ -318,7 +318,7 @@ const STEPS: Step[] = [
 	{
 		id: "intro", run: async () => {
 			if (warmOnly) return;
-			await caption("unkernel", "Linux in a browser tab.<br>Here's what it can run.", { card: true, logo: true });
+			await caption("GNX", "Linux in a browser tab.<br>Here's what it can run.", { card: true, logo: true });
 			await wait(3000);
 		},
 	},

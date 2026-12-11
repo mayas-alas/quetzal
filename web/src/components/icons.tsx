@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The gnxkernel mark (also the favicon) and the chrome's stroke icons.
+// The GNX mark (also the favicon) and the chrome's stroke icons.
 // And the chrome's stroke icons (the Dock, the top bar, the window title bars,
 // the apps' toolbars): 24-unit paths drawn in currentColor at any size;
 // MetaIcon, a window's or a Dock tile's icon (apps/types.ts AppMeta.glyph,
@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import type { AppIcon, AppMeta } from "../apps/types.ts";
 
 export function Mark({ size = 20, className }: { size?: number; className?: string }) {
-	return <img src="/gnxkernel.svg" alt="" aria-hidden="true" width={size} height={size} draggable={false} className={className} />;
+	return <img src="/gnx.svg" alt="" aria-hidden="true" width={size} height={size} draggable={false} className={className} />;
 }
 
 /** A stroke icon in currentColor, `size` px (default 13). */

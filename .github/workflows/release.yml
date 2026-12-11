@@ -184,7 +184,7 @@ jobs:
         run: |
           pnpm build:web
           test -f web/.output/server/index.mjs
-          test -f web/.output/public/gnxkernel.svg
+          test -f web/.output/public/gnx.svg
       - name: Pack GNX artifacts and record their origin
         env:
           VERSION: ${{ steps.build-id.outputs.version }}

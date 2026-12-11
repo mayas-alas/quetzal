@@ -47,7 +47,7 @@ import { openSection } from "../sysapps.ts";
 import { KW } from "../kw.ts";
 import { DEFAULT_WISP_SERVERS, type KernelHandle } from "../sdk.ts";
 import { INTERVAL, RING, useStats, type DfRow, type NetDev, type Point, type StatsState, type TopProc } from "../stats.ts";
-import { isRunning, isStarting, phase, useStore } from "../store.ts";
+import { isRunning, isStarting, isStopped, NETWORK_LABEL, phase, useStore } from "../store.ts";
 import { capitalize, fmtBytes, fmtCount, fmtPct, fmtRate, fmtT, fmtUptime, plural } from "../format.ts";
 import { H3 } from "./AppShell.tsx";
 import { Bars, Key, Meter, SECOND, Spark, TONE, fullness } from "./Charts.tsx";
@@ -367,6 +367,7 @@ const host = (u: string) => { try { return new URL(u).host; } catch { return u; 
 
 function NetworkCard({ st }: { st: StatsState }) {
 	const cfg = KW.config;
+	const relay = useStore((s) => cfg.net && isStopped(s) ? "offline" : s.networkStatus);
 	const g = st.guest, raw = g?.raw, d = g?.derived;
 	const netStats = st.host?.stats.net;
 	if (!cfg.net) {
@@ -399,6 +400,7 @@ function NetworkCard({ st }: { st: StatsState }) {
 				</>
 			) : <Waiting why={waitText(st)} />}
 			<Facts items={[
+				["Status", <span role="status">{NETWORK_LABEL[relay]}</span>],
 				["received", raw ? fmtBytes(tot.rx) : "–"],
 				["sent", raw ? fmtBytes(tot.tx) : "–"],
 				netStats && ["TCP · DNS", `${fmtCount(netStats.tcpOpened)} · ${fmtCount(netStats.dns)}`],

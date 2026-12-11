@@ -27,7 +27,7 @@ import { useRef, useState } from "react";
 import { KW } from "../kw.ts";
 import { lastPreviewPort, openPreview, previewSupported } from "../preview.ts";
 import { APPLE, CHORD, COMMANDS, DIALOG_KEYS, PREFIX, directKeys, keyFor } from "../keys.ts";
-import { useStore, type Tab } from "../store.ts";
+import { isStopped, NETWORK_LABEL, useStore, type Tab } from "../store.ts";
 import { AboutInfo } from "./About.tsx";
 import { AppShell, H3, K, type SectionDef } from "./AppShell.tsx";
 import { Keyboard } from "./KeysHud.tsx";
@@ -107,8 +107,10 @@ function Storage() {
 }
 
 function Network() {
+	const relay = useStore((s) => KW.config.net && isStopped(s) ? "offline" : s.networkStatus);
 	return (
 		<>
+			<p role="status" className="mb-3 text-[12px] text-faint">Network status: {NETWORK_LABEL[relay]}</p>
 			<NetworkOptions />
 			<H3>Guest web servers</H3>
 			<PreviewOpen />

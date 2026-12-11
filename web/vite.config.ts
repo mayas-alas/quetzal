@@ -101,7 +101,7 @@ const CSS_PACKAGES = ["@fontsource-variable/geist", "@fontsource-variable/geist-
  * repository), then `bundled` and CSS_PACKAGES, each with its license text.
  */
 function licenses(bundled: BundledPackage[]): string {
-	const repo = "https://github.com/mayas-alas/gnxkernel/blob/main/";
+	const repo = "https://github.com/mayas-alas/quetzal/blob/main/";
 	const notice = readFileSync(path.join(import.meta.dirname, "../THIRD-PARTY.md"), "utf8")
 		.replace(/^<!--.*-->\n/gm, "")
 		.replace(/\]\((?![a-z]+:)([^)]+)\)/g, (_, p: string) => `](${repo}${p})`);

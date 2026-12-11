@@ -85,8 +85,8 @@ service worker (the preview's relay), `web/public/vm-ws.js` the preview's WebSoc
 `web/server/distros.ts` the built Node server's `/distros/` handler and
 `web/server/range.ts` the Range logic it shares with the dev server,
 `web/scripts/kernel.ts` what the page runs (below).
-`web/public/manifest.webmanifest` makes gnxkernel installable (standalone, graphite).
-The favicon and the desktop mark share `web/public/gnxkernel.svg`. Its PNG
+`web/public/manifest.webmanifest` makes GNX installable (standalone, graphite).
+The favicon and the desktop mark share `web/public/gnx.svg`. Its PNG
 renders are `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (inset on
 opaque graphite for cropping), and `apple-touch-icon.png`.
 `web/vite.config.ts` holds the COOP/COEP headers (Nitro route rules, plus
@@ -469,7 +469,7 @@ local build or an explicitly selected GNX release (`KW_KERNEL_RELEASE`).
   server without Range, not erofs/ext4) is `ui.fail` (kind `distro`, with
   a hint); a read that fails later (the image changed or the server
   stopped; the guest gets EIO) is a non-fatal `KW.report`; the base's
-  base shell (`unkernel base shell (...): why` on the console) is a
+   base shell (`GNX base shell (...): why` on the console) is a
   warning row and a report. Checked 2026-11-19 with headless Chromium (a
   scratch script, not in `web/test/`) on the built Node server and the dev
   server, from a scratch build of the current sources: both distros, the
@@ -512,7 +512,7 @@ local build or an explicitly selected GNX release (`KW_KERNEL_RELEASE`).
   it runs `/init`), "Started Alpine" (the base mounting the image and the
   distro's init; "Started the base shell" without one), the "Booted
   in" summary, two notes (the repository as an OSC 8 link, and how to
-  open the app launcher; not on a resumed session), with the gnxkernel
+   open the app launcher; not on a resumed session), with the GNX
   mark in truecolor half blocks to their left when
   the terminal is wide enough, and the buffered
   user-space output follow; nothing is scrolled away or erased. The desktop test checks the order.

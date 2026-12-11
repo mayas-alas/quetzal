@@ -152,6 +152,26 @@ test("Wisp backend: fake DNS, flow-controlled writes, clean and refused closes",
 	});
 });
 
+test("Wisp can check the relay before guest traffic and reuse the connection", async () => {
+	await withWisp(async (_b, seen, url) => {
+		const logs: string[] = [];
+		const relay = wispBackend(url, { connectOnStart: true, log: (m) => logs.push(m) });
+		try {
+			const handshakes = () => logs.filter((m) => m.startsWith("[net] wisp connected:")).length;
+			await until(() => handshakes() === 1);
+			assert.deepEqual(seen.hosts, []);
+			const [ip] = await relay.lookup("echo.test");
+			const tcp = collect(relay, ip!, 80);
+			tcp.h.write(new TextEncoder().encode("bye"));
+			assert.equal(await tcp.closed, null);
+			assert.equal(tcp.data, "bye");
+			assert.equal(handshakes(), 1);
+		} finally {
+			relay.close();
+		}
+	});
+});
+
 test("no Wisp server: TCP is reset", async () => {
 	const b = wispBackend("ws://127.0.0.1:1/");
 	const { stack, out } = mkStack(b);

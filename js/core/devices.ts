@@ -90,7 +90,7 @@ export interface NetSpec extends SpecCommon {
 	backend:
 		| { kind: "direct" }
 		| {
-			kind: "wisp"; servers: string | string[]; headers?: Record<string, string>;
+			kind: "wisp"; servers: string | string[]; headers?: Record<string, string>; connectOnStart?: boolean;
 			/** Plain HTTP to these host names is answered with fetch() from these base URLs (net-fetch.ts fetchRoutes()). */
 			routes?: Record<string, string>;
 		};
@@ -129,7 +129,7 @@ export const coreDevices: DeviceRegistry = {
 	},
 	backends: {
 		wisp: (spec: Extract<NetBackendSpec, { kind: "wisp" }>, ctx: DeviceContext) =>
-			wispBackend(spec.servers, { headers: spec.headers, log: ctx.log }),
+			wispBackend(spec.servers, { headers: spec.headers, connectOnStart: spec.connectOnStart, log: ctx.log }),
 	},
 };
 

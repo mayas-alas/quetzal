@@ -5,7 +5,7 @@
   "license": "SEE LICENSE IN THIRD-PARTY.md",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mayas-alas/gnxkernel.git"
+    "url": "git+https://github.com/mayas-alas/quetzal.git"
   },
   "type": "module",
   "sideEffects": false,

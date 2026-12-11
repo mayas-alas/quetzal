@@ -35,6 +35,8 @@ export const DEFAULT_WISP_SERVERS: readonly string[] = Object.freeze(["wss://wis
 
 export interface WispBackendOptions {
 	log?: (msg: string) => void;
+	/** Start the handshake without waiting for the first guest TCP connection. */
+	connectOnStart?: boolean;
 	/**
 	 * Extra handshake headers, e.g. `{ Origin: "http://localhost" }`. Only
 	 * runtimes whose WebSocket takes `{ headers }` (Node, Deno, Bun) send
@@ -177,6 +179,7 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 		}
 	}
 
+	if (opts.connectOnStart) void connectWs().catch(() => {});
 	return {
 		connect({ host, port }, ev): NetConnection {
 			const id = nextId++;

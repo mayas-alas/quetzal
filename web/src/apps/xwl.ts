@@ -28,7 +28,7 @@ export const XWL_SH = `#!/bin/sh
 set -e
 size=1024x700
 [ "\${1-}" = -g ] && { size=$2; shift 2; }
-[ -n "\${WAYLAND_DISPLAY:-}" ] || { echo "no Wayland session: X shows as a window in the unkernel page (wland)"; exit 1; }
+[ -n "\${WAYLAND_DISPLAY:-}" ] || { echo "no Wayland session: X shows as a window in the GNX desktop (wland)"; exit 1; }
 n=1
 while [ -e /tmp/.X11-unix/X$n ] || [ -e /tmp/.X$n-lock ]; do n=$((n + 1)); done
 log=\${XDG_RUNTIME_DIR:-/tmp}/xwayland.$n.log

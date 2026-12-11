@@ -11,7 +11,7 @@ set -g mouse on
 set -g base-index 1
 setw -g pane-base-index 1
 set -g status-style "bg=#0a0a0a,fg=#a1a1a1"
-set -g status-left " #[fg=#52a8ff,bold]unkernel#[default] "
+set -g status-left " #[fg=#52a8ff,bold]GNX#[default] "
 set -g status-left-length 20
 set -g status-right " #(uname -m) · up #(cut -d. -f1 /proc/uptime)s · %H:%M "
 set -g window-status-current-style "bg=#ededed,fg=#000000"
@@ -52,7 +52,7 @@ while :; do
 done
 `;
 
-const README = `tmux in unkernel: a terminal multiplexer, the distro's aarch64 build,
+const README = `tmux in GNX: a terminal multiplexer, the distro's aarch64 build,
 running on Linux in this browser tab.
 
   Ctrl-B %   split left and right        Ctrl-B "   split top and bottom

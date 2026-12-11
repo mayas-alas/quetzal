@@ -316,7 +316,7 @@ vim.keymap.set("n", "<S-Tab>", "<Cmd>bprevious<CR>")
 vim.keymap.set("n", "<Esc>", "<Cmd>nohlsearch<CR>")
 `;
 
-const README = `# Neovim on unkernel
+const README = `# Neovim on GNX
 
 Neovim, the distro's aarch64 build, on Linux compiled to
 WebAssembly, in this browser tab. The setup is one file with no plugins:

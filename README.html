@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Copyright (C) 2026 GNX contributors -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GNX abre un perfil Linux como sesión y entrega un enlace local cuando el servicio responde.">
+  <title>GNX · Del perfil al enlace</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #111113;
+      --surface: #222225;
+      --ink: #f7f7fb;
+      --muted: #bbb9c4;
+      --rule: #4e4d55;
+      --accent: #d0f59b;
+      --link: #74b7ff;
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, Consolas, monospace;
+      color: var(--ink);
+      background: var(--paper);
+      font: 1rem/1.65 var(--sans);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(calc(100% - 2rem), 1080px); margin-inline: auto; }
+    h1, h2, h3, p, figure { margin: 0; }
+    p, li { text-wrap: pretty; }
+    a { color: var(--link); text-underline-offset: .19em; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    code, pre { font-family: var(--mono); }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    .hero { padding: clamp(2.5rem, 8vw, 7rem) 0 3rem; }
+    .mast { display: flex; align-items: baseline; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
+    .brand { color: var(--ink); font-weight: 750; letter-spacing: -.04em; }
+    .eyebrow { color: var(--muted); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    h1 { max-width: 12ch; margin: .5em 0 .35em; font-size: clamp(2.7rem, 8vw, 6.25rem); line-height: .98; letter-spacing: -.065em; text-wrap: balance; }
+    h1 span { color: var(--accent); }
+    .standfirst { max-width: 59ch; color: var(--muted); font-size: clamp(1.05rem, 2.2vw, 1.35rem); }
+    nav { display: flex; flex-wrap: wrap; gap: .45rem 1.35rem; margin-top: 1.7rem; font-size: .92rem; }
+    section { border-top: 1px solid var(--rule); padding: clamp(2rem, 6vw, 4rem) 0; }
+    .chapter { display: grid; grid-template-columns: 1.08fr 1fr; gap: 1.5rem 2.5rem; align-items: start; margin-bottom: 1.5rem; }
+    .chapter h2 { margin-top: .45rem; font-size: clamp(1.75rem, 5vw, 3.3rem); line-height: 1.03; letter-spacing: -.045em; text-wrap: balance; }
+    .chapter > div:last-child { max-width: 54ch; color: var(--muted); }
+    .diagram-container { width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+    .diagram-container svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    figcaption { margin-top: .7rem; color: var(--muted); font-size: .9rem; }
+    .scroll-hint { display: none; }
+    .callout { max-width: 68ch; margin-top: 1.5rem; padding: .15rem 0 .15rem 1rem; border-left: 2px solid var(--accent); }
+    .callout strong { color: var(--accent); }
+    .install { display: grid; grid-template-columns: 1.08fr 1fr; gap: 1rem; align-items: start; }
+    .panel { min-width: 0; padding: 1.2rem 1.3rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+    .panel p + p { margin-top: .85rem; }
+    pre { max-width: 100%; margin: 0; padding: 1.2rem 1.3rem; overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: .87rem; line-height: 1.8; }
+    pre code { font-size: inherit; overflow-wrap: normal; }
+    .roadmap { display: grid; grid-template-columns: 1.24fr 1fr; gap: 1rem; }
+    .roadmap article:last-child { grid-column: 1 / -1; }
+    .panel h3 { margin: .3rem 0 .45rem; font-size: 1.08rem; line-height: 1.2; }
+    .panel p:not(.eyebrow) { color: var(--muted); }
+    footer { padding: 1.5rem 0 3rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+    footer p + p { margin-top: .65rem; }
+    @media (max-width: 990px) { .scroll-hint { display: inline; } }
+    @media (max-width: 620px) {
+      .chapter, .install, .roadmap { grid-template-columns: 1fr; }
+      .roadmap article:last-child { grid-column: auto; }
+    }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      .diagram-container svg { min-width: 0; }
+      figure, .panel { break-inside: avoid; }
+      nav, .scroll-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="mast"><span class="brand">GNX</span><span class="eyebrow">Guía breve / PoC</span></div>
+    <h1>De un perfil <span>a un enlace.</span></h1>
+    <p class="standfirst">GNX abre un perfil Linux como sesión y entrega un enlace cuando el servicio responde. El PoC ejecuta Debian ARM64 de forma efímera y sirve una página del invitado por una dirección local.</p>
+    <nav aria-label="Contenido">
+      <a href="#recorrido">01 · Cómo funciona</a>
+      <a href="#empezar">02 · Abrir Debian</a>
+      <a href="#siguiente">03 · Próximos cortes</a>
+    </nav>
+  </header>
+
+  <section id="recorrido" aria-labelledby="recorrido-h">
+    <header class="chapter">
+      <div><p class="eyebrow">01 / Perfil, sesión, enlace</p><h2 id="recorrido-h">La URL se gana con una respuesta.</h2></div>
+      <div><p>El SDK inicia Debian y comprueba HTTP y el marcador del servicio. La CLI consulta de nuevo la disponibilidad con LangGraph antes de imprimir el enlace. La dirección <code>127.0.0.1</code> usa un puerto dinámico y pertenece a esa sesión.</p></div>
+    </header>
+    <figure>
+      <div class="diagram-container" tabindex="0" role="region" aria-label="Figura del recorrido del perfil al enlace">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" data-diagram="steps" role="img" aria-labelledby="readme-title readme-desc">
+          <title id="readme-title">Del perfil al enlace local</title>
+          <desc id="readme-desc">Se elige el perfil Debian, se abre una sesión efímera y se entrega un enlace local cuya disponibilidad consulta LangGraph.</desc>
+          <rect width="960" height="600" fill="#111113"/>
+          <text x="40" y="64" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="12" letter-spacing="1">RECORRIDO SATISFACTORIO · NODE</text>
+          <g aria-hidden="true">
+            <rect x="96" y="192" width="256" height="48" fill="#f7f7fb" fill-opacity=".07" data-role="rail" data-step="perfil" data-index="1"/>
+            <rect x="352" y="192" width="256" height="48" fill="#f7f7fb" fill-opacity=".12" data-role="rail" data-step="sesion" data-index="2"/>
+            <rect x="608" y="192" width="256" height="48" fill="#d0f59b" fill-opacity=".10" data-role="rail" data-step="enlace" data-index="3" data-focal="true"/>
+            <path d="M608 192 H864 M608 240 H864" fill="none" stroke="#d0f59b"/>
+            <path d="M224 144 V176 M480 144 V176" fill="none" stroke="#4e4d55"/>
+            <path d="M736 144 V176" fill="none" stroke="#d0f59b"/>
+          </g>
+          <g font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="600" text-anchor="middle">
+            <text x="224" y="124" fill="#bbb9c4" data-role="number" data-step="perfil">01</text>
+            <text x="480" y="124" fill="#bbb9c4" data-role="number" data-step="sesion">02</text>
+            <text x="736" y="124" fill="#d0f59b" data-role="number" data-step="enlace">03</text>
+          </g>
+          <g aria-hidden="true" stroke-width="1.5">
+            <circle cx="224" cy="216" r="32" fill="#111113" stroke="#f7f7fb" data-role="medallion" data-step="perfil"/>
+            <circle cx="480" cy="216" r="32" fill="#111113" stroke="#f7f7fb" data-role="medallion" data-step="sesion"/>
+            <circle cx="736" cy="216" r="32" fill="#222b1c" stroke="#d0f59b" data-role="medallion" data-step="enlace" data-focal="true"/>
+            <circle cx="224" cy="216" r="4" fill="#f7f7fb" stroke="none"/>
+            <circle cx="480" cy="216" r="4" fill="#f7f7fb" stroke="none"/>
+            <circle cx="736" cy="216" r="4" fill="#d0f59b" stroke="none"/>
+          </g>
+          <g font-family="Inter, 'Segoe UI', Arial, sans-serif" text-anchor="middle">
+            <text x="224" y="312" fill="#f7f7fb" font-size="18" font-weight="650">Perfil</text>
+            <text x="480" y="312" fill="#f7f7fb" font-size="18" font-weight="650">Sesión</text>
+            <text x="736" y="312" fill="#d0f59b" font-size="18" font-weight="650">Enlace local</text>
+            <g fill="#bbb9c4" font-size="14">
+              <text x="224" y="345">Una receta Debian ARM64</text>
+              <text x="480" y="345">El invitado inicia</text>
+              <text x="480" y="367">un servicio efímero</text>
+              <text x="736" y="345">LangGraph consulta</text>
+              <text x="736" y="367">la disponibilidad</text>
+            </g>
+          </g>
+          <path d="M40 460 H920" fill="none" stroke="#4e4d55"/>
+          <text x="40" y="498" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="12">HTTP + MARCADOR · PUERTO LOCAL DINÁMICO</text>
+        </svg>
+      </div>
+      <figcaption>El enlace deja de responder al cerrar la sesión. <span class="scroll-hint">Desplaza la figura lateralmente para verla completa.</span></figcaption>
+    </figure>
+    <p class="callout"><strong>Para integrar:</strong> el SDK de producto abre sesiones; LangGraph consulta su estado sin arrancar otra máquina ni requerir un modelo. El <a href="README.md#sdk">README</a> incluye un ejemplo y la referencia al SDK de máquina.</p>
+  </section>
+
+  <section id="empezar" aria-labelledby="empezar-h">
+    <header class="chapter">
+      <div><p class="eyebrow">02 / Uso del PoC</p><h2 id="empezar-h">Abrir Debian en Node.</h2></div>
+      <div><p>En un directorio de proyecto, reúne <code>gnx-kernel.tgz</code>, <code>gnx-cli.tgz</code> y <code>debian.erofs</code> de un mismo build. Comprueba sus sumas frente al <code>SHA256SUMS</code> de esa ejecución. Necesitas Node 24 o posterior.</p></div>
+    </header>
+    <div class="install">
+      <pre tabindex="0" aria-label="Comandos para instalar y abrir Debian"><code>npm install ./gnx-kernel.tgz ./gnx-cli.tgz
+npx gnx perfiles
+npx gnx plan debian
+npx gnx guia debian
+GNX_DISTRO_DIR="$PWD" npx gnx start debian</code></pre>
+      <div class="panel">
+        <p><code>plan</code> y <code>guia</code> consultan la receta. <code>start</code> muestra el enlace después de comprobarlo; <kbd>Ctrl+C</kbd> cierra la sesión.</p>
+        <p>El flujo <a href="https://github.com/mayas-alas/quetzal/actions/workflows/release.yml">GNX ingest</a> se despacha desde Actions y puede solicitar una prerelease. Consulta la ejecución para verificar sus artefactos y su estado de publicación.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="siguiente" aria-labelledby="siguiente-h">
+    <header class="chapter">
+      <div><p class="eyebrow">03 / Después del PoC</p><h2 id="siguiente-h">Los próximos cortes son distintos.</h2></div>
+      <div><p><code>notas</code> y <code>compute</code> ya se pueden consultar en el catálogo; su ejecución no forma parte del PoC Debian.</p></div>
+    </header>
+    <div class="roadmap">
+      <article class="panel">
+        <p class="eyebrow">En el dispositivo / Propuesta</p>
+        <h3>Notas</h3>
+        <p>Abrir la aplicación, escribir una nota y comprobar qué ocurre al reabrir una sesión guardada o iniciar otra efímera.</p>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">En el nodo / Propuesta</p>
+        <h3>Cómputo</h3>
+        <p>Acceder por HTTPS a un nodo preparado y consultar su inventario real; los datos permanecen en el nodo.</p>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Experiencia / Objetivo</p>
+        <h3>Escritorio</h3>
+        <p>El escritorio actual puede arrancar un invitado en un navegador compatible, pero su selector aún no usa el contrato de perfiles de Node. Un selector compartido y la respuesta de ventanas Wayland quedan para el siguiente corte.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="README.md">README original</a> · <a href="docs/alcance.html">Alcance de producto</a> · <a href="docs/primer-ciclo.md">Primer ciclo</a></p>
+    <p>La CLI propia no ofrece una licencia pública en esta versión; el código reutilizado y las dependencias conservan sus <a href="THIRD-PARTY.md">avisos y licencias</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

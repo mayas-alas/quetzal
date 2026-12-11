@@ -1,5 +1,5 @@
-Welcome to unkernel
-===================
+Welcome to GNX
+==============
 
 This is a Linux 7.3 kernel compiled to WebAssembly, running in a web
 page or in Node.js on your machine; nothing runs on a server. The kernel
