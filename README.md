@@ -5,6 +5,10 @@
 
 # GNX
 
+Esta rama archiva el preview anterior: Debian en Wasm, Notas en CI y el
+escritorio. La consola `gnx start debian --shell` está en estas fuentes y se
+probó localmente; no forma parte de la prerelease enlazada abajo.
+
 GNX abre un perfil Linux como sesión y entrega un enlace cuando responde el servicio. **El preview publicado** ejecuta `debian`: una sesión efímera ARM64 con página local y disponibilidad consultable con LangGraph. **En el código actual**, [CI en Linux](https://github.com/mayas-alas/quetzal/actions/runs/48916824327) también comprobó Memos con datos guardados y efímeros. `gnx start notas` todavía no está conectado. El [primer ciclo](docs/primer-ciclo.md) separa lo publicado, lo probado y lo pendiente.
 
 El alcance de producto se mantiene en [**De la receta al enlace**](docs/alcance.html). Esta guía cubre el uso del PoC; también está disponible como [README visual](README.html). El primer ciclo reúne decisiones y pruebas para los siguientes perfiles.

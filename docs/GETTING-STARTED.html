@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Getting Started de GNX Preview: descarga, verifica y arranca Debian ARM64 y el escritorio web.">
+  <title>Getting Started · GNX Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #111113;
+      --surface: #222225;
+      --ink: #f7f7fb;
+      --muted: #bbb9c4;
+      --rule: #4e4d55;
+      --accent: #d0f59b;
+      --tint: #222b1c;
+      --link: #74b7ff;
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
+    a { color: var(--link); text-decoration-thickness: .065em; text-underline-offset: .2em; }
+    a:hover { color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .skip { position: absolute; inset: .75rem auto auto .75rem; padding: .5rem .85rem; background: var(--surface); z-index: 1; }
+    .skip:not(:focus) { clip-path: inset(50%); }
+    .shell { width: min(calc(100% - clamp(2rem, 8vw, 7rem)), 1160px); margin-inline: auto; }
+    .masthead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--rule); }
+    .wordmark { font-weight: 800; letter-spacing: .13em; }
+    .masthead a { font-size: .9rem; }
+    .hero { display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2.75rem, 8vw, 6rem) 2rem; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 0; font-size: clamp(2.85rem, 7vw, 6.05rem); line-height: .99; letter-spacing: -.075em; font-weight: 750; }
+    h1 span { display: block; color: var(--accent); }
+    .hero-copy { min-width: 0; }
+    .lede { margin-bottom: 1.3rem; font-size: clamp(1.02rem, 1.5vw, 1.16rem); color: var(--muted); }
+    .metadata { margin: 0; color: var(--muted); font-size: .87rem; overflow-wrap: anywhere; }
+    .metadata strong { color: var(--ink); }
+    nav { display: flex; flex-wrap: wrap; column-gap: 1.4rem; row-gap: .65rem; padding-block: 1.1rem; border-top: 1px solid var(--rule); }
+    nav a { font-size: .94rem; font-weight: 600; }
+    .feature { min-width: 0; margin: clamp(1.15rem, 2vw, 2rem) 0 clamp(2.5rem, 5vw, 4rem); }
+    .diagram-container { max-width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    figcaption { padding-top: .75rem; display: flex; justify-content: space-between; gap: .35rem 1rem; flex-wrap: wrap; color: var(--muted); font-size: .88rem; }
+    .mobile-note { display: none; }
+    .chapter { display: grid; grid-template-columns: minmax(10rem, .85fr) minmax(0, 3fr); gap: clamp(1rem, 4vw, 3.75rem); align-items: start; border-top: 1px solid var(--rule); padding-block: clamp(1.75rem, 3.8vw, 3rem); }
+    h2 { margin-bottom: 0; font-size: clamp(1.55rem, 2.6vw, 2.5rem); line-height: 1.09; letter-spacing: -.05em; }
+    h3 { font-size: 1.03rem; margin: 1.4rem 0 .6rem; font-weight: 700; }
+    .chapter-content { color: var(--muted); min-width: 0; }
+    .chapter-content p, li { max-width: 73ch; overflow-wrap: anywhere; }
+    .chapter-content > :last-child { margin-bottom: 0; }
+    .chapter-content strong { color: var(--ink); }
+    ul { padding-inline-start: 1.2rem; margin-top: 0; }
+    li + li { margin-top: .4rem; }
+    code { font: .9em/1.55 var(--mono); color: var(--ink); }
+    p code, li code { background: var(--surface); border-radius: 3px; padding: .08em .28em; }
+    .code-block { margin: .65rem 0 1rem; border: 1px solid var(--rule); border-radius: 6px; background: #17171a; }
+    .code-block .code-label { margin: 0; padding: .42rem .9rem; border-bottom: 1px solid var(--rule); font: 600 .76rem/1.4 var(--sans); color: var(--muted); }
+    pre { margin: 0; padding: .85rem .9rem; overflow-x: auto; tab-size: 4; }
+    pre code { display: block; font-size: .83rem; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding: 1.3rem 0 2.2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .92rem; }
+    @media (max-width: 1080px) {
+      .mobile-note { display: block; margin: 0 0 .55rem; color: var(--muted); font-size: .88rem; }
+    }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .chapter { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+      .masthead a { text-align: right; font-size: .82rem; }
+    }
+    @media print {
+      :root { color-scheme: light; --paper: #fff; --ink: #111; --muted: #333; --rule: #aaa; --surface: #f3f3f3; --link: #164a8a; }
+      body { font-size: 10pt; }
+      .shell { width: 100%; }
+      .hero, .chapter { display: block; padding-block: 1rem; }
+      h1 { font-size: 34pt; }
+      h1 span { color: var(--ink); }
+      h2 { margin-bottom: .35rem; }
+      h2, h3 { break-after: avoid; }
+      .metadata { font-size: .8rem; }
+      .feature { break-inside: avoid; margin-block: 1rem; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+      nav, .mobile-note, .skip { display: none; }
+      .code-block { background: #f3f3f3; break-inside: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#antes-de-empezar">Saltar a los requisitos</a>
+  <div class="shell">
+    <header>
+      <div class="masthead"><span class="wordmark">GNX</span><a href="https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da">GitHub Releases</a></div>
+      <div class="hero">
+        <h1>Getting Started<span>GNX Preview</span></h1>
+        <div class="hero-copy">
+          <p class="lede">Abre Debian ARM64 desde los paquetes publicados, comprueba la página que sirve el invitado y cierra la sesión. Luego puedes probar el escritorio web de GNX con los mismos artefactos de la prerelease.</p>
+          <p class="metadata"><strong>Versión de referencia</strong> · <a href="https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da">v0.2.0-261211-8ad63da</a><br><strong>Revisión</strong> · <code>8ad63da31772913f3de818bf1bd26b5414a35b30</code></p>
+        </div>
+      </div>
+      <nav aria-label="Contenido del manual">
+        <a href="#antes-de-empezar">Antes de empezar</a>
+        <a href="#descargar-y-verificar">Descargar y verificar</a>
+        <a href="#abrir-y-cerrar-debian">Abrir y cerrar Debian</a>
+        <a href="#probar-el-escritorio-web">Probar el escritorio web</a>
+        <a href="#si-algo-falla">Si algo falla</a>
+        <a href="#evidencia-de-la-prerelease">Evidencia de la prerelease</a>
+      </nav>
+    </header>
+    <main>
+      <figure class="feature">
+        <p class="mobile-note">Desplaza el diagrama lateralmente para verlo completo.</p>
+        <div class="diagram-container" tabindex="0" role="region" aria-label="Diagrama del primer arranque de GNX">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" data-diagram="steps" role="img" aria-labelledby="getting-started-title getting-started-desc">
+            <title id="getting-started-title">De la descarga al cierre de Debian</title>
+            <desc id="getting-started-desc">Descarga los paquetes de una versión, comprueba las sumas, abre Debian cuando LangGraph confirme el enlace local y cierra la sesión con Ctrl+C.</desc>
+            <rect x="0" y="0" width="960" height="600" fill="#17171a"/>
+            <g aria-hidden="true">
+              <text x="48" y="76" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="13" letter-spacing="2">SESIÓN EFÍMERA · DEBIAN ARM64</text>
+              <text x="48" y="124" fill="#f7f7fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="38" font-weight="650">Del paquete al enlace local</text>
+              <rect x="48" y="232" width="216" height="48" fill="#222225" data-role="rail" data-step="descarga" data-index="1"/>
+<rect x="264" y="232" width="216" height="48" fill="#28282d" data-role="rail" data-step="verifica" data-index="2"/>
+<rect x="480" y="232" width="216" height="48" fill="#222b1c" data-role="rail" data-step="abre" data-index="3" data-focal="true"/>
+<rect x="696" y="232" width="216" height="48" fill="#28282d" data-role="rail" data-step="cierra" data-index="4"/>
+              <line x1="480" y1="232" x2="696" y2="232" stroke="#d0f59b" stroke-width="1"/>
+              <line x1="480" y1="280" x2="696" y2="280" stroke="#d0f59b" stroke-width="1"/>
+              <line x1="156" y1="180" x2="156" y2="220" stroke="#777681" stroke-width="1"/>
+<text x="156" y="164" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" data-role="number" data-step="descarga">01</text>
+<circle cx="156" cy="256" r="32" fill="#17171a" stroke="#bbb9c4" stroke-width="1" data-role="medallion" data-step="descarga"/>
+<circle cx="156" cy="256" r="6" fill="#bbb9c4"/>
+<text x="156" y="348" fill="#f7f7fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" text-anchor="middle">Descarga</text>
+<text x="156" y="384" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="15" text-anchor="middle">Paquetes de una<tspan x="156" dy="23">misma prerelease</tspan></text>
+<line x1="372" y1="180" x2="372" y2="220" stroke="#777681" stroke-width="1"/>
+<text x="372" y="164" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" data-role="number" data-step="verifica">02</text>
+<circle cx="372" cy="256" r="32" fill="#17171a" stroke="#bbb9c4" stroke-width="1" data-role="medallion" data-step="verifica"/>
+<circle cx="372" cy="256" r="6" fill="#bbb9c4"/>
+<text x="372" y="348" fill="#f7f7fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" text-anchor="middle">Verifica</text>
+<text x="372" y="384" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="15" text-anchor="middle">SHA-256 y revisión<tspan x="372" dy="23">de BUILD.json</tspan></text>
+<line x1="588" y1="180" x2="588" y2="220" stroke="#d0f59b" stroke-width="1"/>
+<text x="588" y="164" fill="#d0f59b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" data-role="number" data-step="abre">03</text>
+<circle cx="588" cy="256" r="32" fill="#222b1c" stroke="#d0f59b" stroke-width="2" data-role="medallion" data-step="abre" data-focal="true"/>
+<circle cx="588" cy="256" r="6" fill="#d0f59b"/>
+<text x="588" y="348" fill="#d0f59b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" text-anchor="middle">Abre Debian</text>
+<text x="588" y="384" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="15" text-anchor="middle">LangGraph comprueba<tspan x="588" dy="23">el enlace local</tspan></text>
+<line x1="804" y1="180" x2="804" y2="220" stroke="#777681" stroke-width="1"/>
+<text x="804" y="164" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" data-role="number" data-step="cierra">04</text>
+<circle cx="804" cy="256" r="32" fill="#17171a" stroke="#bbb9c4" stroke-width="1" data-role="medallion" data-step="cierra"/>
+<circle cx="804" cy="256" r="6" fill="#bbb9c4"/>
+<text x="804" y="348" fill="#f7f7fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" text-anchor="middle">Cierra</text>
+<text x="804" y="384" fill="#bbb9c4" font-family="ui-monospace, Consolas, monospace" font-size="15" text-anchor="middle">Ctrl+C retira<tspan x="804" dy="23">el enlace de sesión</tspan></text>
+              <line x1="48" y1="468" x2="912" y2="468" stroke="#4e4d55" stroke-width="1"/>
+              <text x="48" y="506" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17">El enlace responde con</text>
+              <text x="48" y="546" fill="#f7f7fb" font-family="ui-monospace, Consolas, monospace" font-size="24">HTTP 200 · gnx-debian-ready</text>
+              <text x="912" y="506" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" text-anchor="end">El puerto pertenece a la sesión.</text>
+              <text x="912" y="538" fill="#bbb9c4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" text-anchor="end">Al cerrarla, la URL deja de responder.</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>El servicio responde antes de que GNX imprima la URL.</figcaption>
+      </figure>
+      <section class="chapter" aria-labelledby="antes-de-empezar">
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="chapter-content">
+<ul><li>Usa <a href="https://nodejs.org/en/blog/release/v26.13.1/">Node.js 26.13.1</a> con <code>npm</code>. En Windows puedes usar el ZIP portátil y agregar su carpeta al <code>PATH</code> de esa terminal. Las pruebas locales de GNX se hicieron con permisos estándar.</li><li>Ten a mano <code>curl</code> y <code>tar</code>. Si usas <code>gh</code>, inicia sesión con <code>gh auth login</code>. También puedes bajar los archivos de la página de la prerelease.</li><li>Para el escritorio, usa un navegador con WebAssembly JSPI. La comprobación de Node y la del navegador son independientes.</li></ul>
+<p>Comprueba JSPI en la misma shell que usará GNX. Debe imprimir la versión de Node y dos veces <code>function</code>.</p>
+<div class="code-block"><p class="code-label">Comprobación</p><pre tabindex="0" aria-label="Comandos Comprobación"><code>node -p &quot;process.version + ' ' + typeof WebAssembly.Suspending + ' ' + typeof WebAssembly.promising&quot;
+npm --version</code></pre></div>
+</div>
+</section>
+      <section class="chapter" aria-labelledby="descargar-y-verificar">
+<h2 id="descargar-y-verificar">Descargar y verificar</h2>
+<div class="chapter-content">
+<p>Para la CLI necesitas <code>gnx-cli.tgz</code>, <code>gnx-kernel.tgz</code>, <code>debian.erofs</code>, <code>SHA256SUMS</code> y <code>BUILD.json</code>. Si los descargas desde el navegador, reúne los cinco en una sola carpeta vacía y ejecuta ahí la verificación de tu plataforma. Sigue después de comprobar los cuatro SHA-256 y la revisión.</p>
+<h3>Windows · PowerShell</h3>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>$gnxTag = 'v0.2.0-261211-8ad63da'
+$gnxRepo = 'github.com/mayas-alas/quetzal'
+$gnxDir = New-Item -ItemType Directory -Path (
+    Join-Path $env:TEMP ('gnx-preview-' + [guid]::NewGuid())
+)
+Set-Location -LiteralPath $gnxDir.FullName
+
+gh release download $gnxTag -R $gnxRepo --pattern BUILD.json --pattern SHA256SUMS --pattern gnx-cli.tgz --pattern gnx-kernel.tgz --pattern debian.erofs
+if ($LASTEXITCODE -ne 0) { throw 'Falló la descarga de GNX' }</code></pre></div>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>function Confirm-GnxAsset([string]$Name) {
+    $pattern = '^([0-9a-f]{64})  ' + [regex]::Escape($Name) + '$'
+    $entries = @(Get-Content -LiteralPath './SHA256SUMS' |
+        Where-Object { $_ -match $pattern })
+    if ($entries.Count -ne 1) { throw &quot;Falta una entrada única para $Name&quot; }
+    $expected = $entries[0].Substring(0, 64)
+    $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $Name -ErrorAction Stop).Hash
+    if ($actual -ine $expected) { throw &quot;SHA-256 incorrecto para $Name&quot; }
+    &quot;OK $Name&quot;
+}
+
+'BUILD.json', 'gnx-cli.tgz', 'gnx-kernel.tgz', 'debian.erofs' |
+    ForEach-Object { Confirm-GnxAsset $_ }
+
+$gnxBuild = Get-Content -LiteralPath './BUILD.json' -Raw | ConvertFrom-Json
+if ($gnxBuild.revision -ne '8ad63da31772913f3de818bf1bd26b5414a35b30') {
+    throw 'La revisión de BUILD.json no coincide con la prerelease'
+}
+$gnxBuild</code></pre></div>
+<h3>Linux o WSL · Bash</h3>
+<p>En WSL abre una distribución Linux y usa el Node instalado dentro de esa distribución. Crea la carpeta de trabajo en el sistema de archivos de Linux.</p>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>gnx_tag=v0.2.0-261211-8ad63da
+gnx_repo=github.com/mayas-alas/quetzal
+gnx_dir=$(mktemp -d)
+cd &quot;$gnx_dir&quot;
+
+gh release download &quot;$gnx_tag&quot; -R &quot;$gnx_repo&quot; \
+  --pattern BUILD.json --pattern SHA256SUMS \
+  --pattern gnx-cli.tgz --pattern gnx-kernel.tgz --pattern debian.erofs</code></pre></div>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>(
+  set -eu
+  for gnx_asset in BUILD.json gnx-cli.tgz gnx-kernel.tgz debian.erofs; do
+    test -s &quot;$gnx_asset&quot; || { echo &quot;Falta $gnx_asset&quot; &gt;&amp;2; exit 1; }
+  done
+  sha256sum --check --ignore-missing SHA256SUMS
+  node -e &quot;const b = require('./BUILD.json'); if (b.revision !== '8ad63da31772913f3de818bf1bd26b5414a35b30') throw Error('Revisión inesperada'); console.log(b)&quot;
+)</code></pre></div>
+</div>
+</section>
+      <section class="chapter" aria-labelledby="abrir-y-cerrar-debian">
+<h2 id="abrir-y-cerrar-debian">Abrir y cerrar Debian</h2>
+<div class="chapter-content">
+<p>Desde la carpeta verificada, instala ambos tarballs. <code>perfiles</code> muestra <code>debian</code>, <code>notas</code> y <code>compute</code>. <code>plan debian</code> y <code>guia debian</code> describen la receta. En esta prerelease, <code>debian</code> es el perfil que se abre con <code>start</code>.</p>
+<h3>Windows · PowerShell</h3>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>npm install ./gnx-kernel.tgz ./gnx-cli.tgz
+if ($LASTEXITCODE -ne 0) { throw 'Falló la instalación de GNX' }
+$gnxCli = './node_modules/@mayas-alas/gnx/gnx.js'
+node $gnxCli perfiles
+node $gnxCli plan debian
+node $gnxCli guia debian
+$env:GNX_DISTRO_DIR = $PWD.Path
+node $gnxCli start debian</code></pre></div>
+<h3>Linux o WSL · Bash</h3>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>npm install ./gnx-kernel.tgz ./gnx-cli.tgz &amp;&amp;
+  ./node_modules/.bin/gnx perfiles &amp;&amp;
+  ./node_modules/.bin/gnx plan debian &amp;&amp;
+  ./node_modules/.bin/gnx guia debian &amp;&amp;
+  GNX_DISTRO_DIR=&quot;$PWD&quot; ./node_modules/.bin/gnx start debian</code></pre></div>
+<p>GNX imprime una URL <code>http://127.0.0.1:&lt;puerto&gt;/</code> cuando la comprobación de disponibilidad mediante LangGraph devuelve <code>ready</code>. Mantén abierta esa terminal. En una segunda terminal del mismo entorno, copia únicamente la URL que imprimió GNX.</p>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>$gnxUrl = Read-Host 'Pega la URL local de GNX'
+curl.exe --noproxy '*' -i --max-time 5 $gnxUrl</code></pre></div>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>read -r -p 'Pega la URL local de GNX: ' gnx_url
+curl --noproxy '*' -i --max-time 5 &quot;$gnx_url&quot;</code></pre></div>
+<p><strong>Comprobación de salida.</strong> La respuesta debe ser HTTP <code>200</code> e incluir <code>gnx-debian-ready</code>. Pulsa <code>Ctrl+C</code> en la terminal de GNX y vuelve a ejecutar el <code>curl</code> en la segunda. El enlace debe dejar de responder.</p>
+</div>
+</section>
+      <section class="chapter" aria-labelledby="probar-el-escritorio-web">
+<h2 id="probar-el-escritorio-web">Probar el escritorio web</h2>
+<div class="chapter-content">
+<p>La <strong>Terminal</strong> del <a href="https://ui.kernel.gnx/?wisp=wss%3A%2F%2Fui.kernel.gnx%2Fwisp%2F">escritorio GNX</a> es una shell Linux dentro del invitado. Los comandos <code>gnx</code> de esta guía corren en Node en el equipo. <code>wisp</code> selecciona el relay de red del invitado.</p>
+<p>Para servir el escritorio localmente, agrega <code>gnx-desktop.tar.gz</code> de <a href="https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da">la misma prerelease</a>. Verifica su SHA-256 antes de extraerlo. Si descargaste el archivo en el navegador, colócalo en la misma carpeta y empieza en la verificación.</p>
+<h3>Windows · PowerShell</h3>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>gh release download v0.2.0-261211-8ad63da -R github.com/mayas-alas/quetzal --pattern gnx-desktop.tar.gz
+if ($LASTEXITCODE -ne 0) { throw 'Falló la descarga del escritorio' }</code></pre></div>
+<div class="code-block"><p class="code-label">PowerShell</p><pre tabindex="0" aria-label="Comandos PowerShell"><code>Confirm-GnxAsset 'gnx-desktop.tar.gz'
+New-Item -ItemType Directory -Path './desktop' -ErrorAction Stop | Out-Null
+tar.exe -xzf ./gnx-desktop.tar.gz -C ./desktop
+if ($LASTEXITCODE -ne 0) { throw 'Falló la extracción del escritorio' }
+Set-Location './desktop'
+$env:NITRO_HOST = '127.0.0.1'
+$env:NITRO_PORT = '31380'
+node ./server/index.mjs</code></pre></div>
+<h3>Linux o WSL · Bash</h3>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>gh release download v0.2.0-261211-8ad63da -R github.com/mayas-alas/quetzal \
+  --pattern gnx-desktop.tar.gz</code></pre></div>
+<div class="code-block"><p class="code-label">Bash</p><pre tabindex="0" aria-label="Comandos Bash"><code>test -s gnx-desktop.tar.gz &amp;&amp;
+  sha256sum --check --ignore-missing SHA256SUMS &amp;&amp;
+  mkdir desktop &amp;&amp;
+  tar -xzf gnx-desktop.tar.gz -C desktop &amp;&amp;
+  (cd desktop &amp;&amp; NITRO_HOST=127.0.0.1 NITRO_PORT=31380 node ./server/index.mjs)</code></pre></div>
+<p>Abre <a href="http://127.0.0.1:31380/">el escritorio local</a> mientras corre el servidor. Espera a que termine el arranque, abre <strong>Terminal</strong> y ejecuta <code>uname -m</code>. Debe responder <code>aarch64</code>. Para comprobar el diagnóstico, abre <a href="http://127.0.0.1:31380/?simulate=nojspi">la simulación sin JSPI</a>. Debe aparecer <strong>System → Errors</strong> con el requisito de JSPI. Cierra las pestañas de prueba y detén el servidor con <code>Ctrl+C</code>.</p>
+</div>
+</section>
+      <section class="chapter" aria-labelledby="si-algo-falla">
+<h2 id="si-algo-falla">Si algo falla</h2>
+<div class="chapter-content">
+<ul><li><strong>Node indica falta de JSPI.</strong> Revisa <code>node --version</code> en la shell donde arranca GNX. En este host, Node 26.13.1 funcionó directamente. Node 24.19.0 requirió que el proceso de Node recibiera <code>--experimental-wasm-jspi</code>.</li><li><strong>Falta una imagen o falla su suma.</strong> Comprueba que <code>GNX_DISTRO_DIR</code> apunte a la carpeta verificada y vuelve a descargar el archivo desde el tag de referencia si es necesario.</li><li><strong>El escritorio indica que falta JSPI.</strong> Abre la URL normal en un navegador que exponga <code>WebAssembly.Suspending</code> y <code>WebAssembly.promising</code>. La ruta de simulación reproduce el fallo a propósito.</li><li><strong>El puerto del escritorio está ocupado.</strong> Elige un puerto libre en <code>NITRO_PORT</code> y usa ese mismo puerto al abrir el navegador.</li></ul>
+</div>
+</section>
+      <section class="chapter" aria-labelledby="evidencia-de-la-prerelease">
+<h2 id="evidencia-de-la-prerelease">Evidencia de la prerelease</h2>
+<div class="chapter-content">
+<ul><li><strong>Windows x64.</strong> Se verificaron los SHA-256, la instalación, el arranque de Debian ARM64, la página por HTTP y el cierre del enlace.</li><li><strong>Linux en CI.</strong> Pasó la prueba de CLI y SDK instalados, disponibilidad mediante LangGraph y cierre. La repetición en WSL local queda pendiente de una distribución configurada.</li><li><a href="https://github.com/mayas-alas/quetzal/actions/runs/48844193085">Ejecución de GitHub Actions</a> · <a href="https://github.com/mayas-alas/quetzal/blob/8ad63da31772913f3de818bf1bd26b5414a35b30/cli/test/ingest.mjs">Prueba de ingesta</a> · <a href="https://github.com/mayas-alas/quetzal/blob/8ad63da31772913f3de818bf1bd26b5414a35b30/THIRD-PARTY.md">Avisos de terceros</a></li></ul>
+<p><strong>Notas:</strong> <a href="https://github.com/mayas-alas/quetzal/actions/runs/48916824327">CI en Linux</a> verificó Memos guardado y efímero por separado. Esta prerelease ofrece <code>gnx start debian</code>; <code>gnx start notas</code> todavía no está disponible.</p>
+</div>
+</section>
+    </main>
+    <footer><span>GNX Preview · Getting Started</span><a href="./GETTING-STARTED.md">Versión Markdown</a></footer>
+  </div>
+</body>
+</html>
