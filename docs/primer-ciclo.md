@@ -92,6 +92,13 @@ confirmar una lista vacía tras reabrir con un volumen en tmpfs. El tmpfs
 cubre los datos de Memos; el disco de preparación conserva los paquetes y
 la imagen OCI en ambos casos.
 
+La prueba automatizada también terminó con código 0 en Windows, con
+Node 26.15.0, el SDK candidato empaquetado con ese mismo bundle y la
+imagen Debian GNX `8ad63da` en solo lectura. Confirmó systemd 257.13,
+Podman 5.4.2 y las dos reaperturas. La
+[corrida Linux con `notes: true`](https://github.com/mayas-alas/quetzal/actions/runs/48916824327)
+repite la prueba con el bundle y la imagen generados desde el candidato.
+
 Para reproducirlo, copiar [`notes-smoke.mjs`](../cli/test/notes-smoke.mjs) al
 directorio donde esté instalado `@mayas-alas/gnx-kernel` y ejecutar
 `node notes-smoke.mjs /ruta/a/debian.erofs`, o ejecutar GNX ingest con
