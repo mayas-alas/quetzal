@@ -7,7 +7,8 @@
 // with a distro image (createKernel({ distro })), a hashed Vite asset in a
 // build. js/web.ts is not imported, so the SDK's own bundled kernel (the
 // symlink into vendor/) is not part of the page.
-import { createKernelOn, type CreateKernelOptions, type KernelHandle, type KernelInstance, type WorkerOption } from "../../js/core/instance.ts";
+import { createKernelOn } from "../../js/core/create-kernel.ts";
+import type { CreateKernelOptions, KernelHandle, KernelInstance, WorkerOption } from "../../js/core/instance.ts";
 import type { WorkerKernel } from "../../js/core/worker-host.ts";
 import { webPlatform } from "../../js/web/platform.ts";
 import { glUrl, kernelSmpUrl, kernelUrl, vkShaderUrl } from "virtual:unkernel-kernel";
@@ -44,7 +45,7 @@ export { glUrl };
  */
 export { vkShaderUrl };
 
-const platform = webPlatform(kernelUrl, glUrl ?? undefined, vkShaderUrl ? {
+const platform = webPlatform(kernelUrl, glUrl ? { module: glUrl } : undefined, vkShaderUrl ? {
 	shaderWasm: vkShaderUrl,
 	load: async () => {
 		const [host, shader] = await Promise.all([import("../../js/core/vk-host.ts"), import("../../js/core/vk-shader.ts")]);
