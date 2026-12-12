@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Publish verified artifacts as a GitHub prerelease
+        description: Publish verified artifacts as a GitHub prerelease (main only)
         type: boolean
         default: false
 
@@ -32,8 +32,13 @@ jobs:
     outputs:
       tag: ${{ steps.build-id.outputs.tag }}
     steps:
-      - name: Require main
-        run: test "$GITHUB_REF" = refs/heads/main
+      - name: Require main for publication
+        if: inputs.release
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Publishing requires main. Use release: false to verify this ref."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -217,7 +222,7 @@ jobs:
 
   release:
     needs: build
-    if: inputs.release
+    if: inputs.release && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
