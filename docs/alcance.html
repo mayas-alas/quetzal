@@ -105,7 +105,7 @@
         <rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="#151e27" stroke="#34434f"/>
         <path d="M22.9 10.6A8.6 8.6 0 1 0 23.6 20.2V16.2H17.4" fill="none" stroke="#86d6ff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="eyebrow">GNX / Alcance de producto / Noviembre 2026</span>
+      <span class="eyebrow">GNX / Alcance de producto / Diciembre 2026</span>
     </div>
     <h1>De la receta al enlace.</h1>
     <p class="standfirst">GNX toma un motor Linux en WebAssembly y le da un contrato de producto: eliges un perfil legible, abres una sesión y recibes un enlace cuando el servicio responde por la ruta que vas a usar.</p>
@@ -114,7 +114,7 @@
       <a href="#sesion">03 · Cuánto vive</a><a href="#despliegue">04 · Dónde corre</a>
       <a href="#build">05 · Cómo se construye</a><a href="#alcance">06 · Qué entregamos</a>
     </nav>
-    <p class="callout"><strong>Publicado:</strong> una sesión Debian ARM64 que sirve una página local desde Node. <strong>Validado en CI:</strong> Memos recupera la nota guardada y arranca vacío en una sesión efímera nueva. La entrada de Notas en la CLI y el navegador sigue pendiente.</p>
+    <p class="callout"><strong>Publicado:</strong> una sesión Debian ARM64 que sirve una página local desde Node. <strong>Validado en CI:</strong> Memos recupera la nota guardada y arranca vacío en una sesión efímera nueva. <code>gnx start notas</code> todavía no está disponible.</p>
   </header>
 
   <section id="diferencia" aria-labelledby="diferencia-h">
@@ -176,19 +176,6 @@
       </div>
       <figcaption>Comparación del camino de arranque; el catálogo completo de dispositivos no forma parte de esta vista. <span class="scroll-hint">Desplaza la figura lateralmente para ver ambos lados.</span></figcaption>
     </figure>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Comparación de proyectos relacionados">
-      <table>
-        <caption>Cuatro direcciones a partir de una base común</caption>
-        <thead><tr><th scope="col">Proyecto</th><th scope="col">Dónde interviene</th><th scope="col">Qué pone en primer plano</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">unkernel</th><td>Linux Wasm, emulación ARM64 y host JavaScript.</td><td>Arrancar y manejar una máquina en Node o en un navegador compatible.</td></tr>
-          <tr><th scope="row">Akuma PoC</th><td>Usa kwemu con otro kernel, Akuma, escrito en Rust.</td><td>La interfaz del emulador como punto de portabilidad entre kernels.</td></tr>
-          <tr><th scope="row">Fork Wasmer</th><td>Conserva el guest Linux y crea un host nativo Rust/Wasmer.</td><td>Ejecutar el kernel sin JSPI, con registro de imports y un scheduler propio.</td></tr>
-          <tr><th scope="row">GNX</th><td>Conserva Linux y el host TypeScript; extiende el contrato desde la configuración.</td><td>Abrir un servicio por perfil y comprobar su enlace desde una sesión concreta.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="callout">Rust es una opción para evaluar el host si aparece una necesidad concreta; el PoC conserva el SDK JavaScript. Las <a href="primer-ciclo.md#fuentes-de-la-edición-editorial">fuentes de esta edición</a> fijan las ramas y revisiones comparadas.</p>
   </section>
 
   <section id="enlace" aria-labelledby="enlace-h">
@@ -297,57 +284,17 @@
       </div>
       <figcaption>Si el servicio cae con la máquina aún viva, una nueva consulta devuelve <code>unavailable</code> sin URL. Una sesión eliminada devuelve <code>unknown-session</code>. <span class="scroll-hint">Desplaza la figura lateralmente.</span></figcaption>
     </figure>
-    <p class="callout"><strong>Dos enlaces con significados distintos:</strong> el enlace efímero de Node abre una ejecución concreta; el enlace de receta versionada, propuesto para el navegador, identifica qué abrir y deja que la persona elija cómo guardar sus datos.</p>
+    <p class="callout">El enlace que imprime Node pertenece a una ejecución concreta. Al cerrar esa sesión, el enlace deja de responder.</p>
   </section>
 
   <section id="despliegue" aria-labelledby="despliegue-h">
     <header class="chapter">
-      <div><p class="fig-id">04 / Despliegue</p><h2 id="despliegue-h">El mismo contrato, distintos lugares para correr.</h2></div>
-      <div><p>El invitado local y un nodo Proxmox tienen propietarios, datos y ciclos de vida distintos. El navegador abre una aplicación remota por HTTPS; la virtualización del nodo ocurre del lado de Proxmox.</p></div>
+      <div><p class="fig-id">04 / Dónde corre</p><h2 id="despliegue-h">Node y el escritorio web abren invitados distintos.</h2></div>
+      <div><p>El enlace del PoC lo sirve el proceso Node. Abrir el escritorio web inicia otra VM en el navegador.</p></div>
     </header>
-    <figure>
-      <div class="diagram-container" tabindex="0" role="region" aria-label="Topología local y opciones de nodo">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="alcance-deploy-title alcance-deploy-desc">
-          <title id="alcance-deploy-title">Dónde corre cada perfil de GNX</title>
-          <desc id="alcance-deploy-desc">Node y el navegador viven en el dispositivo; Cómputo se plantea en un nodo amd64, y bootc se reserva para una VM con su propio kernel en Proxmox VE.</desc>
-          <defs>
-            <marker id="deploy-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker>
-            <marker id="deploy-link" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow-http" d="M0 0 L8 4 L0 8 Z"/></marker>
-          </defs>
-          <rect class="paper" width="960" height="600"/>
-          <rect class="zone" x="32" y="64" width="456" height="444" rx="8"/>
-          <rect class="zone" x="560" y="64" width="368" height="232" rx="8"/>
-          <rect class="zone" x="560" y="320" width="368" height="188" rx="8"/>
-          <text class="tag" x="56" y="94">DISPOSITIVO DE LA PERSONA</text>
-          <text class="tag" x="584" y="94">NODO REMOTO · PROPUESTA</text>
-          <text class="tag" x="584" y="350">PROXMOX VE / KVM · OPCIONAL</text>
-          <path class="line http dash" d="M408 172 H592" marker-end="url(#deploy-link)"/>
-          <path class="line" d="M252 240 V304" marker-end="url(#deploy-arrow)"/>
-          <rect class="mask" x="424" y="144" width="152" height="18"/><text class="tag" x="500" y="158" text-anchor="middle">HTTPS · 443¹</text>
-          <rect class="mask" x="262" y="257" width="160" height="18"/><text class="tag" x="270" y="272">HTTP · LOOPBACK</text>
-          <rect class="box" x="96" y="124" width="312" height="116" rx="6"/>
-          <text class="tag" x="112" y="150">CLIENTE</text><text class="name" x="112" y="180">Navegador</text>
-          <rect class="chip" x="112" y="196" width="280" height="28" rx="4"/><text class="sub" x="124" y="215">Escritorio GNX · Wasm en la pestaña</text>
-          <rect class="focal" x="96" y="304" width="312" height="156" rx="6"/>
-          <text class="tag" x="112" y="330">PROCESO LOCAL · UNA VM POR SESIÓN</text>
-          <text class="name" x="112" y="358">Node + Linux en Wasm</text>
-          <rect class="chip" x="112" y="374" width="280" height="28" rx="4"/><text class="sub" x="124" y="393">Debian 13 ARM64 · imagen del build</text>
-          <rect class="chip" x="112" y="412" width="280" height="28" rx="4"/><text class="sub" x="124" y="431">gnx-serve · invitado :8080</text>
-          <rect class="box" x="592" y="124" width="304" height="136" rx="6"/>
-          <text class="tag" x="608" y="150">HOST · AMD64</text><text class="name" x="608" y="180">Podman + Quadlet</text>
-          <rect class="chip" x="608" y="198" width="272" height="36" rx="4"/><text class="sub" x="620" y="221">compute · panel en :8006 loopback</text>
-          <rect class="box" x="592" y="372" width="304" height="104" rx="6"/>
-          <text class="tag" x="608" y="398">VM · KERNEL PROPIO</text><text class="name" x="608" y="428">Sistema instalado con bootc</text>
-          <text class="sub" x="608" y="452">Imagen y ciclo de actualización propios</text>
-          <line class="hair" x1="32" x2="928" y1="536" y2="536"/>
-          <text class="tag" x="40" y="568">SÓLIDA · RUTA IMPLEMENTADA</text><text class="tag" x="396" y="568">DISCONTINUA · RUTA PROPUESTA</text>
-        </svg>
-      </div>
-      <figcaption>¹ Puerto HTTPS ilustrativo del frente remoto; el puerto real dependerá del operador. El navegador puede ejecutar su propio invitado o actuar como cliente del proceso Node. <span class="scroll-hint">Desplaza la figura lateralmente.</span></figcaption>
-    </figure>
     <div class="cards">
-      <article class="card"><p class="card-id">En el dispositivo</p><h3>La shell web vive dentro del invitado</h3><p>En <a href="https://ui.kernel.gnx/?wisp=wss%3A%2F%2Fui.kernel.gnx%2Fwisp%2F">el escritorio web</a>, <code>wisp</code> configura su red. Para las ventanas Linux, wland transporta superficies. Quedan por implementar la apertura de Notas desde la web y el selector.</p></article>
-      <article class="card"><p class="card-id">En infraestructura</p><h3>Los datos siguen al dueño del servicio</h3><p>El panel de Cómputo apunta al nodo y a sus volúmenes. Una VM de PVE puede usar bootc para actualizar o revertir su sistema por imagen. La raíz Debian de GNX se fabrica en otro circuito.</p></article>
+      <article class="card"><p class="card-id">CLI · Node.js</p><h3>Debian y enlace local</h3><p><code>gnx start debian</code> se ejecuta en la terminal del equipo. Node arranca Debian ARM64 y publica en <code>127.0.0.1</code> la página del servicio del invitado.</p></article>
+      <article class="card"><p class="card-id">Escritorio · Navegador</p><h3>Una VM en la pestaña</h3><p>En <a href="https://ui.kernel.gnx/?wisp=wss%3A%2F%2Fui.kernel.gnx%2Fwisp%2F">el escritorio web</a>, Terminal es la shell de su propio invitado y <code>wisp</code> selecciona su relay de red.</p></article>
     </div>
   </section>
 
@@ -409,17 +356,17 @@
   <section id="alcance" aria-labelledby="alcance-h">
     <header class="chapter">
       <div><p class="fig-id">06 / Mapa de entregas</p><h2 id="alcance-h">Primero una sesión íntegra. Luego una tarea útil.</h2></div>
-      <div><p>El primer corte publicó Debian por enlace local. La prueba del segundo ya confirmó el comportamiento de los datos de Memos; falta abrirlo desde el perfil de producto y aceptar el flujo en navegador. Cómputo conserva su propia prueba de aceptación.</p></div>
+      <div><p>Debian ya se puede abrir por enlace local. La prueba de Memos confirmó el comportamiento de los datos; falta conectarla a <code>gnx start notas</code>.</p></div>
     </header>
     <figure>
       <div class="diagram-container" tabindex="0" role="region" aria-label="Mapa de entregas por experiencia">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="alcance-story-title alcance-story-desc">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="alcance-story-title alcance-story-desc">
           <title id="alcance-story-title">Corte de producto por experiencia</title>
-          <desc id="alcance-story-desc">Debian ya se puede abrir y cerrar; Notas tiene persistencia validada por una prueba y aún requiere una entrada de producto; Cómputo tiene su propia aceptación.</desc>
-          <rect class="paper" width="960" height="600"/>
+          <desc id="alcance-story-desc">Debian ya se puede abrir y cerrar; Notas tiene persistencia validada por una prueba y aún requiere una entrada de producto.</desc>
+          <rect class="paper" width="960" height="480"/>
           <text class="tag" x="40" y="64">PERSONA · QUIERE USAR UN SERVICIO LINUX</text>
           <g class="hair dash">
-            <path d="M136 172 V484 M328 172 V484 M520 172 V484 M712 172 V484 M904 172 V484"/>
+            <path d="M136 172 V400 M328 172 V400 M520 172 V400 M712 172 V400 M904 172 V400"/>
           </g>
           <g>
             <rect class="box" x="148" y="92" width="168" height="64" rx="6"/><text class="name" x="164" y="130">Elegir</text>
@@ -433,12 +380,10 @@
           </g>
           <text class="tag" x="40" y="261">INGEST</text>
           <text class="tag" x="40" y="357">NOTAS</text>
-          <text class="tag" x="40" y="445">CÓMPUTO</text>
           <g class="chip">
             <rect x="148" y="228" width="168" height="56" rx="4"/><rect x="340" y="228" width="168" height="56" rx="4"/>
             <rect x="532" y="228" width="168" height="56" rx="4"/><rect x="724" y="228" width="168" height="56" rx="4"/>
             <rect x="148" y="324" width="168" height="56" rx="4"/><rect x="532" y="324" width="168" height="56" rx="4"/><rect x="724" y="324" width="168" height="56" rx="4"/>
-            <rect x="340" y="412" width="168" height="56" rx="4"/><rect x="532" y="412" width="168" height="56" rx="4"/>
           </g>
           <rect class="focal dash" x="340" y="324" width="168" height="56" rx="4"/>
           <g class="sub">
@@ -446,12 +391,11 @@
             <text x="548" y="261">Ver página Debian</text><text x="740" y="261">Cerrar con Ctrl+C</text>
             <text x="164" y="357">Elegir modo de datos</text><text x="356" y="347">Abrir Notas<tspan class="tag" x="356" dy="19">PERFIL PENDIENTE</tspan></text>
             <text x="548" y="357">Escribir una nota</text><text x="740" y="357">Reabrir y comprobar</text>
-            <text x="356" y="445">Entrar por HTTPS</text><text x="548" y="445">Consultar inventario</text>
           </g>
           <line class="line highlight" x1="40" x2="920" y1="301" y2="301"/>
           <rect class="mask" x="692" y="287" width="208" height="28"/><text class="tag accent" x="796" y="306" text-anchor="middle">CORTE DE PRIMERA ENTREGA</text>
-          <line class="hair" x1="40" x2="920" y1="516" y2="516"/>
-          <text class="tag" x="40" y="550">TARJETA · RESULTADO PARA LA PERSONA</text><text class="tag" x="496" y="550">BORDE DISCONTINUO · RIESGO TÉCNICO</text>
+          <line class="hair" x1="40" x2="920" y1="420" y2="420"/>
+          <text class="tag" x="40" y="452">TARJETA · RESULTADO PARA LA PERSONA</text><text class="tag" x="496" y="452">BORDE DISCONTINUO · PERFIL PENDIENTE</text>
         </svg>
       </div>
       <figcaption>Las filas marcan el alcance de cada entrega; no representan fechas ni nivel de implementación. <span class="scroll-hint">Desplaza la figura lateralmente.</span></figcaption>
@@ -462,18 +406,16 @@
         <thead><tr><th scope="col">Alcance</th><th scope="col">Qué debe ver la persona</th><th scope="col">Evidencia</th></tr></thead>
         <tbody>
           <tr><th scope="row">Debian · ingest</th><td>Una página real por enlace; al cerrar la sesión, deja de responder.</td><td><a href="../cli/test/ingest.mjs">Prueba del paquete instalado</a>: ARM64, HTTP, estado de LangGraph y cierre.</td></tr>
-          <tr><th scope="row">Notas · CI en Node</th><td>Una nota guardada reaparece; una nueva sesión efímera empieza vacía.</td><td><a href="../cli/test/notes-smoke.mjs">Prueba de Memos</a> aprobada <a href="https://github.com/mayas-alas/quetzal/actions/runs/48916824327">en Linux</a>. Pendientes: <code>gnx start notas</code> y el flujo en navegador.</td></tr>
-          <tr><th scope="row">Cómputo · propuesta</th><td>El panel responde por HTTPS y muestra el inventario real del nodo.</td><td>Probar el nodo amd64, TLS y los volúmenes tras reiniciar. KVM se comprueba si se ofrece aceleración.</td></tr>
-          <tr><th scope="row">Escritorio · objetivo</th><td>Arrastrar y redimensionar una ventana Wayland mientras Notas sigue usable.</td><td>Objetivo: ≥60 cuadros distintos por segundo, durante 30 s a 1280×720 en pantalla de ≥120 Hz; publicar p95 y GPU.</td></tr>
+          <tr><th scope="row">Notas · CI en Node</th><td>Una nota guardada reaparece; una nueva sesión efímera empieza vacía.</td><td><a href="../cli/test/notes-smoke.mjs">Prueba de Memos</a> aprobada <a href="https://github.com/mayas-alas/quetzal/actions/runs/48916824327">en Linux</a>. Pendiente: <code>gnx start notas</code>.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="callout">La aceptación del corte se apoya en el resultado de <a href="../.github/workflows/release.yml">GNX ingest</a>. El <a href="primer-ciclo.md">primer ciclo</a> detalla las verificaciones de persistencia, servicios y escritorio.</p>
+    <p class="callout">La aceptación del corte se apoya en <a href="../.github/workflows/release.yml">GNX ingest</a>. El <a href="primer-ciclo.md">primer ciclo</a> detalla las verificaciones de Debian y Memos.</p>
   </section>
 
   <footer>
     <p><a href="../README.md">Volver a GNX</a> · <a href="architecture/boot.html">Arranque del invitado</a> · <a href="architecture/runtime.html">Runtime</a> · <a href="architecture/syscall.html">Syscalls</a> · <a href="../THIRD-PARTY.md">Atribuciones</a></p>
-    <p>Edición estática con seis figuras SVG. Sistema visual Diagram Design; colores y familia tipográfica de Quetzalcoatl. <a href="primer-ciclo.md#fuentes-de-la-edición-editorial">Referencias y créditos editoriales</a>.</p>
+    <p>Sistema visual Diagram Design. <a href="primer-ciclo.md#fuentes-de-la-edición-editorial">Referencias y créditos editoriales</a>.</p>
   </footer>
 </main>
 </body>

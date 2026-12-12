@@ -3,13 +3,13 @@
 
 # Primer ciclo: decisiones y aceptación
 
-[De la receta al enlace](alcance.html) fija el alcance y el contrato de GNX. El [README](../README.md) y su [edición visual](../README.html) muestran cómo usar el PoC. Aquí quedan las decisiones de ingeniería que permiten pasar de ese PoC a Notas, Cómputo y el selector del escritorio.
+[De la receta al enlace](alcance.html) fija el alcance de GNX. El [README](../README.md) y su [edición visual](../README.html) muestran cómo abrir Debian. Aquí quedan las decisiones y pruebas para Debian y Notas en Node.
 
 ## Seguimiento de la entrega
 
 - **Publicado:** el [preview Debian](https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da) abre Debian ARM64 efímero con un enlace local. La [prueba del paquete instalado](../cli/test/ingest.mjs) comprueba HTTP, LangGraph y cierre.
 - **Integrado y verificado:** [GNX ingest en Linux](https://github.com/mayas-alas/quetzal/actions/runs/48916824327) repitió el PoC con el motor actualizado y comprobó Memos con datos guardados y efímeros. Los paquetes de esa corrida son artefactos de Actions.
-- **Prioridad: entrada de Notas.** Conectar la receta al perfil `notas` y repetir la aceptación desde el comando de producto. La aceptación en navegador, el selector y Cómputo siguen pendientes. La CLI de Node corre fuera del invitado; la terminal del escritorio web es una shell dentro de él y no expone ese comando.
+- **Prioridad: CLI de Node.** Abrir la consola de Debian en la misma sesión que entrega el enlace y conectar la receta al perfil `notas`. La terminal del escritorio web pertenece a su propio invitado.
 
 ## Decisión: integrar upstream por el camino de Notas
 
@@ -22,16 +22,13 @@ publicación, el build de Debian y las entradas del SDK.
 
 | Prioridad | Evidencia en upstream | Decisión para GNX |
 | --- | --- | --- |
-| **1. Base para Notas** | [Linux 7.3.8](https://github.com/pithings/unkernel/pull/240), [puente IPv4 para Docker en Debian](https://github.com/pithings/unkernel/pull/59) y [cgroups de CPU, memoria y cpuset en SMP](https://github.com/pithings/unkernel/commit/708a18ef58a531b47644c05f31197b34e482e16a), habilitados para k3s. | Probar esta base en una rama de integración con Debian ARM64 de GNX. El [Debian upstream usa `kw-init`](https://github.com/pithings/unkernel/blob/60e46a0/.agents/kernel/guest.md); Docker y k3s son evidencia de capacidades del kernel, pero systemd como PID 1, Podman y Quadlet siguen por validar en nuestra imagen. |
-| **2. Disco y ciclo de sesión** | Correcciones de [transferencias parciales de disco](https://github.com/pithings/unkernel/pull/90), [rangos HTTP para imágenes](https://github.com/pithings/unkernel/pull/88) y [liberación de la VM tras el cierre](https://github.com/pithings/unkernel/pull/141). [OPFS](https://github.com/pithings/unkernel/commit/d8e442a641ebfcdb49eb6ff5040d07a752cc3f5b) añade un backend de disco en el worker, con migración de una sola vía desde IndexedDB para la página upstream. | Validar primero disco en archivo en Node e IndexedDB en navegador. Evaluar OPFS por separado cuando haya una necesidad medida. |
-| **3. Después de Notas** | Cambios en JIT ARM64 y SMP; mejoras de [Wayland](https://github.com/pithings/unkernel/pull/258), terminal y escritorio; nuevos dispositivos y apps. | Medir el motor con cargas de GNX antes de priorizar optimizaciones. Evaluar wland al retomar el selector. Cómputo conserva su validación propia en el nodo Debian amd64. |
+| **1. Base para Notas** | [Linux 7.3.8](https://github.com/pithings/unkernel/pull/240) y [cgroups de CPU, memoria y cpuset en SMP](https://github.com/pithings/unkernel/commit/708a18ef58a531b47644c05f31197b34e482e16a). | CI verificó systemd como PID 1, Podman y Quadlet en Debian ARM64 de GNX. |
+| **2. Disco y ciclo de sesión** | Correcciones de [transferencias parciales de disco](https://github.com/pithings/unkernel/pull/90), [rangos HTTP para imágenes](https://github.com/pithings/unkernel/pull/88) y [liberación de la VM tras el cierre](https://github.com/pithings/unkernel/pull/141). | CI verificó ambos modos de datos de Memos en Node. |
 
-**Integración:** evitar un merge completo en `main`. Probar SDK, emulador y
-bundle del mismo corte: la [ABI kernel–emulador](https://github.com/pithings/unkernel/blob/60e46a0/include/kw_emu.h)
-pasa de 4 a 7 y el [SDK requiere Node 24.20 o posterior](https://github.com/pithings/unkernel/pull/324).
-Conservar en GNX el contrato perfil–sesión–enlace, la consulta de LangGraph y la
-publicación con `BUILD.json` y `SHA256SUMS`. El build y las pruebas del
-candidato pasaron en la rama de integración.
+**Integración:** el motor probado entró en `main` con el [PR #2](https://github.com/mayas-alas/quetzal/pull/2).
+El SDK, el emulador y el bundle se prueban juntos: el contrato
+[kernel–emulador](../include/kw_emu.h) usa ABI 7 y el
+[SDK requiere Node 24.20 o posterior](https://github.com/pithings/unkernel/pull/324).
 
 ## Puerta del PoC: Debian por enlace local
 
@@ -46,30 +43,24 @@ LangGraph devolvió `ready` y al cerrar desaparecieron la sesión y el enlace.
 La [corrida Linux de esa misma revisión](https://github.com/mayas-alas/quetzal/actions/runs/48844193085)
 también completó la prueba y la publicación.
 
-Repetir esta puerta con los paquetes de la rama de integración antes de
-cambiar el init para Notas o incorporar el motor a `main`. El candidato
-requiere su propio build en Linux y la misma prueba sobre los paquetes
-instalados. Para verificar desde CI, ejecutar
+Para volver a comprobar los paquetes instalados desde CI, ejecutar
 [GNX ingest](../.github/workflows/release.yml) seleccionando la rama y dejando
 `release: false`: la prueba y sus paquetes quedan en la corrida como artefacto
 `gnx-ingest`. La publicación de una prerelease requiere `main` y `release: true`.
 
-## Próximo corte: Notas en el dispositivo
+## Notas en Node
 
-| Orden | Qué debe quedar comprobado |
+| Paso | Qué comprueba la prueba |
 | --- | --- |
 | **1. Invitado** | Debian 13 ARM64 de solo lectura con kernel SMP: systemd llega a su objetivo de arranque como PID 1 y el SDK conserva el canal de procesos y HTTP. Comprobar, en orden, cgroup v2, almacenamiento de Podman y arranque por [Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html). Fijar por digest la imagen OCI de [Memos](https://github.com/usememos/memos) y montar su volumen en `/var/opt/memos`. |
 | **2. Node** | Abrir Memos por loopback, iniciar sesión y crear una nota. Cerrar la VM guardada, abrir otra sesión con el mismo disco y recuperar la nota. Repetir creación y cierre en modo efímero; la siguiente sesión efímera debe estar vacía. |
-| **3. Navegador** | Abrir Memos desde HTTPS con JSPI, en un origen de vista aislado. Verificar rutas, recursos, cookies e inicio de sesión y repetir la aceptación guardada/efímera con IndexedDB. El [relay actual](../cli/runtime.js) solo sirve `GET /`; el corte necesita cubrir el flujo HTTP real de Memos. |
 
-Disco por sesión guardada, en archivo para Node y en IndexedDB para navegador.
-Admitir un solo escritor y hacer visibles los fallos de cuota o sincronización.
-`start` usa la receta elegida, `status` observa sin arrancar y `stop` conserva
-los datos solo en modo guardado. El enlace de receta versionada identifica
-qué abrir; la persona decide el modo de datos.
+Falta conectar `gnx start notas` al perfil y ofrecer la elección de datos
+guardados o efímeros. El [relay de la CLI](../cli/runtime.js) sirve `GET /`
+para el PoC Debian; la entrada de Notas necesita cubrir el HTTP real de Memos.
 
-**Registro de cada intento:** revisión y artefactos, versión de Node o
-navegador, número de CPU, digest OCI, paso alcanzado y evidencia del resultado.
+**Registro de cada intento:** revisión y artefactos, versión de Node,
+número de CPU, digest OCI, paso alcanzado y evidencia del resultado.
 Si una prueba falla, registrar el primer paso que falló (PID 1, cgroups,
 almacenamiento, Quadlet, HTTP o persistencia); ese paso pasa a ser la prioridad.
 
@@ -107,31 +98,10 @@ directorio donde esté instalado `@mayas-alas/gnx-kernel` y ejecutar
 `node notes-smoke.mjs /ruta/a/debian.erofs`, o ejecutar GNX ingest con
 `notes: true` y `release: false`. La prueba instala paquetes de
 Debian y descarga Memos en un disco temporal. Este ensayo valida el flujo
-técnico en Node; quedan la imagen de Notas integrada en el perfil `notas`
-y su aceptación en navegador.
-
-## Cómputo: el servicio vive en el nodo
-
-Preparar un nodo Debian amd64 con systemd, Podman, cgroup v2 y FUSE. La [imagen OCI](https://github.com/mayas-alas/tailnet-proxmox/blob/master/.github/workflows/build.yml) se consume por digest; [Distribution](https://github.com/distribution/distribution) puede servirla con ese mismo digest. El [Quadlet de referencia](https://github.com/mayas-alas/quetzalcoatl/blob/main/config/quadlet/gnx-core-compute.container) publica 8006 en loopback y mantiene `/var/lib/vz` y `/var/lib/pve-cluster` en el nodo.
-
-**Aceptación:** comprobar `pveproxy` y `pvedaemon`, entrar con TLS verificado, consultar el inventario real y comprobar los datos tras reiniciar. Cerrar el cliente no detiene el nodo. La capacidad de crear VMs con KVM requiere prueba propia. [bootc](https://bootc-dev.github.io/bootc/) queda como opción para instalar, actualizar o revertir el sistema de una VM en Proxmox VE/KVM.
-
-## Escritorio: selector y respuesta visual
-
-Probar [GPUI Kit](https://github.com/longbridge/gpui-kit) para el selector de sesión: primer cuadro, foco, teclado, accesibilidad y acción **Abrir**. Las aplicaciones HTTP se abren en el navegador; para ventanas Linux se conserva [wland](https://github.com/pithings/wland).
-
-**Objetivo:** abrir una ventana Wayland junto a Notas y arrastrarla y redimensionarla durante 30 s a 1280×720 en pantalla de al menos 120 Hz. Medir ≥60 cuadros distintos presentados en cada segundo y publicar el p95 de tiempo de cuadro, navegador, GPU y backend. Registrar también el tiempo hasta una respuesta útil, tamaño transferido y pico de memoria en frío y con caché.
-
-## Rust: alternativa evaluable
-
-El PoC usa el SDK JavaScript y Debian descritos en el alcance. Un host en Rust se evaluaría si existe una necesidad concreta, como ejecutar sin JSPI. La comparación debe demostrar las capacidades que GNX usa: arrancar Debian, controlar procesos, alcanzar el servicio por enlace y retirar el enlace al cerrar. El perfil, la sesión y la consulta desde LangGraph siguen siendo el contrato de GNX.
+técnico en Node; la receta aún no está conectada al comando de producto.
 
 ## Fuentes de la edición editorial
 
-En [De la receta al enlace](alcance.html), la comparación se limita al motor y a dos ramas públicas con decisiones arquitectónicas distintas:
-
-- [unkernel: SDK de máquina](https://github.com/pithings/unkernel/blob/96e4bd7ebb54b93ad5ec68feab4eda94b3073927/README.md), base de la adaptación de GNX.
-- [Akuma PoC](https://github.com/netoneko/unkernel/blob/2d24bf4e352e1d9f12246e29e96ce52c257d94f9/poc/akuma/README.md), otro kernel sobre kwemu.
-- [Fork Wasmer: implementación y límites](https://github.com/jymchng/unkernel/blob/ab9d8150dc874e13a811deedf6f0cd2406892ec5/docs/architecture/native-runtime.md#11-implementation-status-as-built), un host nativo Rust para el kernel Linux.
+El [SDK de máquina de unkernel](https://github.com/pithings/unkernel/blob/96e4bd7ebb54b93ad5ec68feab4eda94b3073927/README.md) es la base de la adaptación de GNX.
 
 La dirección visual del ciclo es *full editorial* de [Diagram Design](https://github.com/cathrynlavery/diagram-design), con la paleta y tipografía ya fijadas en [De la receta al enlace](alcance.html), procedentes de [Quetzalcoatl](https://github.com/mayas-alas/quetzalcoatl/blob/main/config/web/index.html). Esa edición es la referencia: no se rediseña ni se copia. El estado de la validación se consulta en [GNX ingest](https://github.com/mayas-alas/quetzal/actions/workflows/release.yml).
