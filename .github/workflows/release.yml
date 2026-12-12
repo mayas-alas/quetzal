@@ -11,6 +11,10 @@ on:
         description: Publish verified artifacts as a GitHub prerelease (main only)
         type: boolean
         default: false
+      notes:
+        description: Also verify Memos with the packaged Debian image (downloads Debian and OCI packages)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -208,12 +212,18 @@ jobs:
             '{revision: $revision, version: $version, source: $source}' > out/BUILD.json
           (cd out && sha256sum -- * > SHA256SUMS && sha256sum -c SHA256SUMS)
       - name: Test installed CLI, SDK and Debian link
+        env:
+          GNX_VERIFY_NOTES: ${{ inputs.notes }}
         run: |
           installDir="$(mktemp -d)"
           npm install --prefix "$installDir" "$PWD/out/gnx-kernel.tgz" "$PWD/out/gnx-cli.tgz"
           "$installDir/node_modules/.bin/gnx" guia debian
           cp cli/test/ingest.mjs "$installDir/ingest.mjs"
           GNX_DISTRO_DIR="$PWD/out" node "$installDir/ingest.mjs"
+          if [ "$GNX_VERIFY_NOTES" = true ]; then
+            cp cli/test/notes-smoke.mjs "$installDir/notes-smoke.mjs"
+            node "$installDir/notes-smoke.mjs" "$PWD/out/debian.erofs"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gnx-ingest

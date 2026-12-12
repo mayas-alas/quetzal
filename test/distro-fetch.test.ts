@@ -26,9 +26,11 @@ const GITHUB = `https://github.com/${RELEASE_REPO}/releases/download/v${VERSION}
 for (const k of ["UNKERNEL_RELEASE_URL", "UNKERNEL_CACHE_DIR", "XDG_CACHE_HOME"]) delete process.env[k];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kw-distro-fetch-"));
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-// os.tmpdir() follows TMPDIR: the default cache's fallback lands in here.
-process.env.TMPDIR = path.join(tmp, "tmpdir");
-fs.mkdirSync(process.env.TMPDIR);
+// os.tmpdir() uses TEMP on Windows and TMPDIR on POSIX.
+const tempEnv = process.platform === "win32" ? "TEMP" : "TMPDIR";
+const tempCacheRoot = path.join(tmp, "tmpdir");
+process.env[tempEnv] = tempCacheRoot;
+fs.mkdirSync(tempCacheRoot);
 
 // An installed package: package.json, no kernel/build.sh.
 const pkg = path.join(tmp, "pkg");
@@ -178,7 +180,8 @@ test("custom release URL: the index is read each time, the image only when it ch
 
 	const a = await fetchWith("alpine", { cacheDir, releaseUrl: rel.url });
 	assert.equal(a.done.cached, false);
-	assert.match(path.relative(cacheDir, a.file), /^url-[0-9a-f]{12}\/alpine\.erofs$/);
+	assert.match(path.relative(cacheDir, path.dirname(a.file)), /^url-[0-9a-f]{12}$/);
+	assert.equal(path.basename(a.file), "alpine.erofs");
 	assert.deepEqual(rel.requests, ["/distros.json", "/alpine.erofs"]);
 
 	// Again: the index only (the location can change), the image trusted from its record.
@@ -212,7 +215,10 @@ test("custom release URL: the index is read each time, the image only when it ch
 		(e: unknown) => e instanceof DistroFetchError && e.offline);
 });
 
-test("a cache that cannot be written still serves its images", { skip: process.getuid?.() === 0 && "root writes anyway" }, async (t) => {
+const skipPermissionsTest = process.platform === "win32"
+	? "Windows does not enforce POSIX directory mode bits"
+	: process.getuid?.() === 0 && "root writes anyway";
+test("a cache that cannot be written still serves its images", { skip: skipPermissionsTest }, async (t) => {
 	const rel = await new Release().start();
 	t.after(() => rel.stop());
 	rel.put("alpine");
@@ -269,7 +275,7 @@ test("default cache directory: the home cache, else one under os.tmpdir(); cache
 	fs.writeFileSync(file, "");
 	process.env.XDG_CACHE_HOME = path.join(file, "cache");
 	const uid = process.getuid?.();
-	const fallback = path.join(process.env.TMPDIR!, uid === undefined ? "gnx-kernel-cache" : `gnx-kernel-cache-${uid}`);
+	const fallback = path.join(tempCacheRoot, uid === undefined ? "gnx-kernel-cache" : `gnx-kernel-cache-${uid}`);
 	assert.equal(defaultCacheDir(), fallback);
 	const a = await fetchWith("alpine");
 	assert.equal(a.file, path.join(fallback, `v${VERSION}`, "alpine.erofs"));

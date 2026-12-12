@@ -73,6 +73,33 @@ navegador, número de CPU, digest OCI, paso alcanzado y evidencia del resultado.
 Si una prueba falla, registrar el primer paso que falló (PID 1, cgroups,
 almacenamiento, Quadlet, HTTP o persistencia); ese paso pasa a ser la prioridad.
 
+### Verificación de integración en Node
+
+El [candidato `bd10b39`](https://github.com/mayas-alas/quetzal/commit/bd10b39aee41283adccca299a3616f38ce1ec4f2)
+pasó la prueba del paquete instalado en Node 26.15.0 con el bundle publicado
+de unkernel `8c60aa6` y el Debian del PoC GNX. La
+[corrida Linux sin publicación](https://github.com/mayas-alas/quetzal/actions/runs/48915848579)
+queda como evidencia del build desde fuentes y sus propios paquetes.
+
+En una prueba separada con el SDK del candidato, el bundle y el Debian
+publicados de unkernel `8c60aa6`, se verificaron systemd como PID 1,
+`multi-user.target`, dos CPU, cgroup v2 y el generador Quadlet. Podman necesitó
+el almacenamiento de contenedores en el ext4 de `/data`, porque en el overlay
+de la raíz no pudo abrir `/var/lib/containers/storage/overlay`. Con Memos
+26.11.3 (`arm64`, digest fijado en la prueba), el enlace de loopback permitió iniciar
+sesión, recuperar la misma nota al abrir otra VM con el disco guardado y
+confirmar una lista vacía tras reabrir con un volumen en tmpfs. El tmpfs
+cubre los datos de Memos; el disco de preparación conserva los paquetes y
+la imagen OCI en ambos casos.
+
+Para reproducirlo, copiar [`notes-smoke.mjs`](../cli/test/notes-smoke.mjs) al
+directorio donde esté instalado `@mayas-alas/gnx-kernel` y ejecutar
+`node notes-smoke.mjs /ruta/a/debian.erofs`, o ejecutar GNX ingest con
+`notes: true` y `release: false`. La prueba instala paquetes de
+Debian y descarga Memos en un disco temporal. Este ensayo valida el flujo
+técnico en Node; quedan la imagen de Notas integrada en el perfil `notas`
+y su aceptación en navegador.
+
 ## Cómputo: el servicio vive en el nodo
 
 Preparar un nodo Debian amd64 con systemd, Podman, cgroup v2 y FUSE. La [imagen OCI](https://github.com/mayas-alas/tailnet-proxmox/blob/master/.github/workflows/build.yml) se consume por digest; [Distribution](https://github.com/distribution/distribution) puede servirla con ese mismo digest. El [Quadlet de referencia](https://github.com/mayas-alas/quetzalcoatl/blob/main/config/quadlet/gnx-core-compute.container) publica 8006 en loopback y mantiene `/var/lib/vz` y `/var/lib/pve-cluster` en el nodo.
