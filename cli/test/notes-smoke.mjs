@@ -107,11 +107,15 @@ async function withMemos(action) {
         body: chunks.length ? Buffer.concat(chunks) : undefined,
         signal: AbortSignal.timeout(10_000),
       });
+      const body = Buffer.from(await response.arrayBuffer());
       const cookies = response.headers.getSetCookie();
       if (cookies.length) res.setHeader("set-cookie", cookies);
-      if (response.headers.has("content-type")) res.setHeader("content-type", response.headers.get("content-type"));
+      for (const name of ["content-type", "content-encoding"]) {
+        const value = response.headers.get(name);
+        if (value) res.setHeader(name, value);
+      }
       res.statusCode = response.status;
-      res.end(Buffer.from(await response.arrayBuffer()));
+      res.end(body);
     } catch {
       res.writeHead(502).end();
     }
