@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>De SVC a Linux · unkernel</title>
+  <title>De SVC a Linux · GNX</title>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --paper: #0e141b; --ink: #edf3f7; --muted: #b2c0cc; --soft: #95a7b7; --rule: #34434f; --accent: #86d6ff; --mono: "Geist Mono", ui-monospace, monospace; }
@@ -33,7 +33,7 @@
 <body>
 <main>
   <header>
-    <div class="index">unkernel / cuaderno de arquitectura / 02</div>
+    <div class="index">GNX / cuaderno de arquitectura / 02</div>
     <h1>De SVC a Linux</h1>
     <p class="deck">En una llamada como <code>getppid()</code>, kwemu devuelve el control al kernel. Linux resuelve la syscall dentro de Wasm, sin delegarla a JavaScript.</p>
   </header>
@@ -109,7 +109,7 @@
   <footer>
     Fuentes: <a href="../../include/kw_emu.h">SVC y registros de la ABI</a> ·
     <a href="../../src/a64/tier.zig">evento de la CPU</a> ·
-    <a href="../../kernel/patches/linux/0049-wasm-run-arm64-user-space.patch">despacho arm64 en traps.c</a>
+    <a href="../../kernel/patches/linux/wasm-add-the-Wasm-WebAssembly-architecture.patch">despacho arm64 en traps.c</a>
     <nav aria-label="Vistas de arquitectura">
       <a href="runtime.html">01 / Runtime</a>
       <span aria-current="page">02 / Syscall</span>

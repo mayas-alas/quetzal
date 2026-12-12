@@ -144,7 +144,7 @@
   <section id="empezar" aria-labelledby="empezar-h">
     <header class="chapter">
       <div><p class="eyebrow">02 / Uso del PoC</p><h2 id="empezar-h">Abrir Debian en Node.</h2></div>
-      <div><p>En un directorio de proyecto, reúne <code>gnx-kernel.tgz</code>, <code>gnx-cli.tgz</code> y <code>debian.erofs</code> de un mismo build. Comprueba sus sumas frente al <code>SHA256SUMS</code> de esa ejecución. Necesitas Node 24 o posterior.</p></div>
+      <div><p>En una terminal de tu equipo, reúne <code>gnx-kernel.tgz</code>, <code>gnx-cli.tgz</code>, <code>debian.erofs</code>, <code>BUILD.json</code> y <code>SHA256SUMS</code> de la <a href="https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da">misma prerelease</a>. Comprueba las sumas antes de instalar. Usa Node 24.20 o posterior.</p></div>
     </header>
     <div class="install">
       <pre tabindex="0" aria-label="Comandos para instalar y abrir Debian"><code>npm install ./gnx-kernel.tgz ./gnx-cli.tgz
@@ -162,13 +162,13 @@ GNX_DISTRO_DIR="$PWD" npx gnx start debian</code></pre>
   <section id="siguiente" aria-labelledby="siguiente-h">
     <header class="chapter">
       <div><p class="eyebrow">03 / Después del PoC</p><h2 id="siguiente-h">Los próximos cortes son distintos.</h2></div>
-      <div><p><code>notas</code> y <code>compute</code> ya se pueden consultar en el catálogo; su ejecución no forma parte del PoC Debian.</p></div>
+      <div><p><code>debian</code> es el perfil ejecutable de la prerelease. Notas ya pasó la prueba de integración en Node; <code>gnx start notas</code> y el perfil <code>compute</code> siguen pendientes como entradas de la CLI.</p></div>
     </header>
     <div class="roadmap">
       <article class="panel">
         <p class="eyebrow">En el dispositivo / Propuesta</p>
         <h3>Notas</h3>
-        <p>Abrir la aplicación, escribir una nota y comprobar qué ocurre al reabrir una sesión guardada o iniciar otra efímera.</p>
+        <p><a href="https://github.com/mayas-alas/quetzal/actions/runs/48916824327">CI en Linux</a> recuperó una nota guardada y comprobó que una sesión efímera nueva empieza vacía. Falta conectar la receta a la CLI y aceptar el flujo en navegador.</p>
       </article>
       <article class="panel">
         <p class="eyebrow">En el nodo / Propuesta</p>
@@ -178,7 +178,7 @@ GNX_DISTRO_DIR="$PWD" npx gnx start debian</code></pre>
       <article class="panel">
         <p class="eyebrow">Experiencia / Objetivo</p>
         <h3>Escritorio</h3>
-        <p>El escritorio actual puede arrancar un invitado en un navegador compatible, pero su selector aún no usa el contrato de perfiles de Node. Un selector compartido y la respuesta de ventanas Wayland quedan para el siguiente corte.</p>
+        <p>En <a href="https://ui.kernel.gnx/?wisp=wss%3A%2F%2Fui.kernel.gnx%2Fwisp%2F">el escritorio web</a>, Terminal es una shell del invitado. La CLI de perfiles corre en Node en tu equipo. <code>wisp</code> configura la red del invitado. El selector y la entrada web de Notas siguen pendientes.</p>
       </article>
     </div>
   </section>

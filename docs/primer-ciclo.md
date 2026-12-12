@@ -7,9 +7,9 @@
 
 ## Seguimiento de la entrega
 
-- **Entrega:** preview del PoC, no MVP cerrado, disponible en [GitHub Releases](https://github.com/mayas-alas/quetzal/releases). La [corrida 46064988630](https://github.com/mayas-alas/quetzal/actions/runs/46064988630) terminó con éxito y publicó la prerelease.
-- **Evidencia verificable:** el PoC ya comprobó Debian ARM64 efímero, el enlace local y la disponibilidad con LangGraph. La [prueba del paquete instalado](../cli/test/ingest.mjs) define las comprobaciones de ARM64, HTTP, LangGraph y cierre; Actions conserva sus resultados, mientras `BUILD.json` y `SHA256SUMS` identifican y verifican los artefactos de cada prerelease. Notas y su persistencia, el selector y Cómputo siguen pendientes.
-- **Prioridad: Notas/Memos.** Validar primero en Node que una nota sobrevive al cierre de una sesión guardada y que una sesión efímera nueva empieza vacía. Después repetir la aceptación en navegador.
+- **Publicado:** el [preview Debian](https://github.com/mayas-alas/quetzal/releases/tag/v0.2.0-261211-8ad63da) abre Debian ARM64 efímero con un enlace local. La [prueba del paquete instalado](../cli/test/ingest.mjs) comprueba HTTP, LangGraph y cierre.
+- **Integrado y verificado:** [GNX ingest en Linux](https://github.com/mayas-alas/quetzal/actions/runs/48916824327) repitió el PoC con el motor actualizado y comprobó Memos con datos guardados y efímeros. Los paquetes de esa corrida son artefactos de Actions.
+- **Prioridad: entrada de Notas.** Conectar la receta al perfil `notas` y repetir la aceptación desde el comando de producto. La aceptación en navegador, el selector y Cómputo siguen pendientes. La CLI de Node corre fuera del invitado; la terminal del escritorio web es una shell dentro de él y no expone ese comando.
 
 ## Decisión: integrar upstream por el camino de Notas
 

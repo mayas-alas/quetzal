@@ -114,13 +114,13 @@
       <a href="#sesion">03 · Cuánto vive</a><a href="#despliegue">04 · Dónde corre</a>
       <a href="#build">05 · Cómo se construye</a><a href="#alcance">06 · Qué entregamos</a>
     </nav>
-    <p class="callout"><strong>El corte inicial:</strong> una sesión Debian ARM64 que sirve una página local. Notas y Cómputo tienen receta y criterios de aceptación; su ejecución queda en el siguiente corte.</p>
+    <p class="callout"><strong>Publicado:</strong> una sesión Debian ARM64 que sirve una página local desde Node. <strong>Validado en CI:</strong> Memos recupera la nota guardada y arranca vacío en una sesión efímera nueva. La entrada de Notas en la CLI y el navegador sigue pendiente.</p>
   </header>
 
   <section id="diferencia" aria-labelledby="diferencia-h">
     <header class="chapter">
       <div><p class="fig-id">01 / Diferencia arquitectónica</p><h2 id="diferencia-h">El motor se conserva. Cambia la unidad de uso.</h2></div>
-      <div><p>unkernel aporta el motor, el SDK TypeScript y el escritorio. GNX conserva las fuentes y la API de VM; encima añade un SDK de perfiles, sesiones y disponibilidad. El escritorio actual sigue hablando con el SDK de bajo nivel; su selector compartido es trabajo del siguiente corte.</p></div>
+      <div><p>unkernel aporta el motor, el SDK TypeScript y el escritorio. GNX conserva la API de VM y en Node añade perfiles, sesiones y disponibilidad. El escritorio usa el SDK de máquina para arrancar un invitado en el navegador. Su terminal pertenece a ese Linux invitado.</p></div>
     </header>
     <figure>
       <div class="diagram-container" tabindex="0" role="region" aria-label="Comparación de unkernel y GNX">
@@ -194,7 +194,7 @@
   <section id="enlace" aria-labelledby="enlace-h">
     <header class="chapter">
       <div><p class="fig-id">02 / Secuencia</p><h2 id="enlace-h">La URL se gana con una respuesta.</h2></div>
-      <div><p><code>gnx start debian</code> inicia el invitado y un servidor en el loopback del host. El SDK exige HTTP satisfactorio y el marcador del servicio. La CLI vuelve a comprobarlo con LangGraph antes de imprimir el enlace.</p></div>
+      <div><p>Desde una terminal del equipo, <code>gnx start debian</code> inicia el invitado y un servidor en el loopback de Node. El SDK exige HTTP satisfactorio y el marcador del servicio. La CLI comprueba de nuevo la disponibilidad con LangGraph antes de imprimir el enlace.</p></div>
     </header>
     <figure>
       <div class="diagram-container" tabindex="0" role="region" aria-label="Secuencia del enlace local">
@@ -346,7 +346,7 @@
       <figcaption>¹ Puerto HTTPS ilustrativo del frente remoto; el puerto real dependerá del operador. El navegador puede ejecutar su propio invitado o actuar como cliente del proceso Node. <span class="scroll-hint">Desplaza la figura lateralmente.</span></figcaption>
     </figure>
     <div class="cards">
-      <article class="card"><p class="card-id">En el dispositivo</p><h3>HTTP para aplicaciones; Wayland para ventanas</h3><p>Notas se abriría por HTTP. Las ventanas Linux del escritorio pueden usar wland; ese relay transporta sus superficies, no la aplicación HTTP. GPUI queda como candidato a selector, condicionado a teclado, foco y accesibilidad.</p></article>
+      <article class="card"><p class="card-id">En el dispositivo</p><h3>La shell web vive dentro del invitado</h3><p>En <a href="https://ui.kernel.gnx/?wisp=wss%3A%2F%2Fui.kernel.gnx%2Fwisp%2F">el escritorio web</a>, <code>wisp</code> configura su red. Para las ventanas Linux, wland transporta superficies. Quedan por implementar la apertura de Notas desde la web y el selector.</p></article>
       <article class="card"><p class="card-id">En infraestructura</p><h3>Los datos siguen al dueño del servicio</h3><p>El panel de Cómputo apunta al nodo y a sus volúmenes. Una VM de PVE puede usar bootc para actualizar o revertir su sistema por imagen. La raíz Debian de GNX se fabrica en otro circuito.</p></article>
     </div>
   </section>
@@ -354,7 +354,7 @@
   <section id="build" aria-labelledby="build-h">
     <header class="chapter">
       <div><p class="fig-id">05 / Proceso con puertas de verificación</p><h2 id="build-h">Fuentes editables, salida sellada.</h2></div>
-      <div><p>La configuración y el árbol del invitado se revisan como texto. El flujo de Linux compila los componentes de la misma revisión y vuelve a abrir el paquete instalado antes de autorizar una prerelease.</p></div>
+      <div><p>GNX ingest compila los componentes de una misma revisión y prueba los paquetes instalados. <code>notes: true</code> añade la prueba de Memos. Una corrida de verificación conserva artefactos en Actions; la publicación de una prerelease requiere <code>main</code> y <code>release: true</code>.</p></div>
     </header>
     <figure>
       <div class="diagram-container" tabindex="0" role="region" aria-label="Proceso de compilación y publicación">
@@ -409,13 +409,13 @@
   <section id="alcance" aria-labelledby="alcance-h">
     <header class="chapter">
       <div><p class="fig-id">06 / Mapa de entregas</p><h2 id="alcance-h">Primero una sesión íntegra. Luego una tarea útil.</h2></div>
-      <div><p>El primer corte demuestra que una receta termina en una página real del invitado. El siguiente se gana escribiendo una nota, cerrando y observando el comportamiento de los datos. Cómputo tiene una aceptación independiente en su nodo.</p></div>
+      <div><p>El primer corte publicó Debian por enlace local. La prueba del segundo ya confirmó el comportamiento de los datos de Memos; falta abrirlo desde el perfil de producto y aceptar el flujo en navegador. Cómputo conserva su propia prueba de aceptación.</p></div>
     </header>
     <figure>
       <div class="diagram-container" tabindex="0" role="region" aria-label="Mapa de entregas por experiencia">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="alcance-story-title alcance-story-desc">
           <title id="alcance-story-title">Corte de producto por experiencia</title>
-          <desc id="alcance-story-desc">La primera entrega permite elegir, abrir, usar y cerrar Debian; el siguiente corte introduce Notas y validación de datos, y Cómputo requiere un nodo preparado.</desc>
+          <desc id="alcance-story-desc">Debian ya se puede abrir y cerrar; Notas tiene persistencia validada por una prueba y aún requiere una entrada de producto; Cómputo tiene su propia aceptación.</desc>
           <rect class="paper" width="960" height="600"/>
           <text class="tag" x="40" y="64">PERSONA · QUIERE USAR UN SERVICIO LINUX</text>
           <g class="hair dash">
@@ -444,7 +444,7 @@
           <g class="sub">
             <text x="164" y="261">Seleccionar Debian</text><text x="356" y="261">Recibir URL local</text>
             <text x="548" y="261">Ver página Debian</text><text x="740" y="261">Cerrar con Ctrl+C</text>
-            <text x="164" y="357">Elegir modo de datos</text><text x="356" y="347">Abrir Notas<tspan class="tag" x="356" dy="19">RIESGO · PID 1</tspan></text>
+            <text x="164" y="357">Elegir modo de datos</text><text x="356" y="347">Abrir Notas<tspan class="tag" x="356" dy="19">PERFIL PENDIENTE</tspan></text>
             <text x="548" y="357">Escribir una nota</text><text x="740" y="357">Reabrir y comprobar</text>
             <text x="356" y="445">Entrar por HTTPS</text><text x="548" y="445">Consultar inventario</text>
           </g>
@@ -462,7 +462,7 @@
         <thead><tr><th scope="col">Alcance</th><th scope="col">Qué debe ver la persona</th><th scope="col">Evidencia</th></tr></thead>
         <tbody>
           <tr><th scope="row">Debian · ingest</th><td>Una página real por enlace; al cerrar la sesión, deja de responder.</td><td><a href="../cli/test/ingest.mjs">Prueba del paquete instalado</a>: ARM64, HTTP, estado de LangGraph y cierre.</td></tr>
-          <tr><th scope="row">Notas · propuesta</th><td>Una nota guardada reaparece; una nueva sesión efímera no la conserva.</td><td>Debian con systemd, cgroup v2, Podman y Quadlet; comprobar Memos y ambos modos de datos.</td></tr>
+          <tr><th scope="row">Notas · CI en Node</th><td>Una nota guardada reaparece; una nueva sesión efímera empieza vacía.</td><td><a href="../cli/test/notes-smoke.mjs">Prueba de Memos</a> aprobada <a href="https://github.com/mayas-alas/quetzal/actions/runs/48916824327">en Linux</a>. Pendientes: <code>gnx start notas</code> y el flujo en navegador.</td></tr>
           <tr><th scope="row">Cómputo · propuesta</th><td>El panel responde por HTTPS y muestra el inventario real del nodo.</td><td>Probar el nodo amd64, TLS y los volúmenes tras reiniciar. KVM se comprueba si se ofrece aceleración.</td></tr>
           <tr><th scope="row">Escritorio · objetivo</th><td>Arrastrar y redimensionar una ventana Wayland mientras Notas sigue usable.</td><td>Objetivo: ≥60 cuadros distintos por segundo, durante 30 s a 1280×720 en pantalla de ≥120 Hz; publicar p95 y GPU.</td></tr>
         </tbody>

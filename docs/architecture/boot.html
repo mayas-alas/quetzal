@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Del initramfs a la raíz · unkernel</title>
+  <title>Del initramfs a la raíz · GNX</title>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --paper: #0e141b; --ink: #edf3f7; --muted: #b2c0cc; --soft: #95a7b7; --rule: #34434f; --accent: #86d6ff; --mono: "Geist Mono", ui-monospace, monospace; }
@@ -33,7 +33,7 @@
 <body>
 <main>
   <header>
-    <div class="index">unkernel / cuaderno de arquitectura / 03</div>
+    <div class="index">GNX / cuaderno de arquitectura / 03</div>
     <h1>Del initramfs a la raíz</h1>
     <p class="deck">La distro se monta en solo lectura. <code>/init</code> decide si sus cambios van al disco, a memoria o si arranca la shell base.</p>
   </header>
@@ -119,7 +119,8 @@
     </svg>
   </div>
   <footer>
-    Fuentes: <a href="../../js/core/instance.ts">discos e initramfs</a> ·
+    <p>El Debian del preview arranca con <code>kw-init</code>. La <a href="../primer-ciclo.md#verificación-de-integración-en-node">prueba de Notas</a> prepara un disco temporal para arrancar con systemd como PID 1, ejecutar Memos con Quadlet y probar su volumen guardado o en tmpfs. El modo de datos de Memos es independiente del overlay de arranque de esta figura.</p>
+    Fuentes: <a href="../../js/core/create-kernel.ts">preparación de la VM</a> ·
     <a href="../../guest/base/initramfs/init">selección de raíz en /init</a> ·
     <a href="../../guest/README.md">imágenes guest</a>
     <nav aria-label="Vistas de arquitectura">

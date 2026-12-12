@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Linux en WebAssembly · unkernel</title>
+  <title>Linux en WebAssembly · GNX</title>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --paper: #0e141b; --ink: #edf3f7; --muted: #b2c0cc; --soft: #95a7b7; --rule: #34434f; --accent: #86d6ff; --mono: "Geist Mono", ui-monospace, monospace; }
@@ -35,14 +35,14 @@
 <body>
 <main>
   <header>
-    <div class="index">unkernel / cuaderno de arquitectura / 01</div>
+    <div class="index">GNX / cuaderno de arquitectura / 01</div>
     <h1>Linux en WebAssembly</h1>
-    <p class="deck">Linux se compila a Wasm. kwemu, enlazado al kernel, ejecuta los programas AArch64 sin recompilarlos.</p>
+    <p class="deck">El SDK arranca Linux 7.3.8 en Wasm. La CLI de perfiles corre en el host Node; en el escritorio web el navegador es el host y la terminal es una shell AArch64 del invitado.</p>
   </header>
   <div class="diagram-container" role="region" aria-label="Mapa desplazable de la arquitectura" tabindex="0">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="runtime-title runtime-desc">
       <title id="runtime-title">Linux en WebAssembly</title>
-      <desc id="runtime-desc">El SDK de JavaScript instancia un módulo Wasm que contiene Linux y kwemu, los cuales comparten memoria lineal mientras kwemu ejecuta los ELF AArch64 del guest.</desc>
+      <desc id="runtime-desc">La CLI de Node y el escritorio web usan el SDK del host para arrancar Linux con kwemu en Wasm; la shell web y los demás ELF AArch64 corren dentro del invitado.</desc>
       <defs>
         <marker id="runtime-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#b2c0cc"/></marker>
         <marker id="runtime-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#86d6ff"/></marker>
@@ -55,7 +55,7 @@
         <rect x="400" y="84" width="592" height="452" rx="8" fill="#10171f" stroke="#708696"/>
         <text class="zone-name" x="56" y="115">Host JavaScript</text>
         <text class="sub" x="56" y="133">Node.js o navegador con JSPI</text>
-        <text class="zone-name" x="424" y="115">unkernel.wasm</text>
+        <text class="zone-name" x="424" y="115">gnx-kernel.wasm</text>
         <text class="sub" x="424" y="133">Un módulo: Linux + kwemu enlazado</text>
         <text class="zone-name" x="1064" y="115">Espacio de usuario</text>
         <text class="sub" x="1064" y="133">Procesos Linux del guest</text>
@@ -83,8 +83,8 @@
       <g>
         <rect x="56" y="160" width="240" height="112" rx="6" fill="#151e27" stroke="#708696"/>
         <text class="tag" x="72" y="183">API</text>
-        <text class="name" x="72" y="215">SDK, CLI y página web</text>
-        <text class="sub" x="72" y="237">createKernel() → createKernelOn()</text>
+        <text class="name" x="72" y="215">SDK del host</text>
+        <text class="sub" x="72" y="237">CLI de Node o escritorio web</text>
         <text class="sub" x="72" y="253">Instancia el módulo con sus imports</text>
 
         <rect x="56" y="368" width="240" height="112" rx="6" fill="#151e27" stroke="#708696"/>
@@ -97,7 +97,7 @@
         <text class="tag" x="440" y="183">ARCH/WASM</text>
         <text class="name" x="440" y="215">Kernel Linux</text>
         <text class="sub" x="440" y="237">Syscalls, scheduler, MMU, drivers</text>
-        <text class="sub" x="440" y="253">ABI C 4 con kwemu</text>
+        <text class="sub" x="440" y="253">ABI C 7 con kwemu</text>
 
         <rect x="728" y="160" width="240" height="112" rx="6" fill="#122332" stroke="#86d6ff"/>
         <text class="tag" x="744" y="183">ZIG · SRC/A64 + SRC/EMU</text>
@@ -108,7 +108,7 @@
         <rect x="1064" y="160" width="176" height="112" rx="6" fill="#151e27" stroke="#708696"/>
         <text class="tag" x="1080" y="183">EL0</text>
         <text class="name" x="1080" y="215">ELF AArch64</text>
-        <text class="sub" x="1080" y="237">Alpine, Debian o base</text>
+        <text class="sub" x="1080" y="237">Shell y apps Linux</text>
         <text class="sub" x="1080" y="253">Binarios sin modificar</text>
 
         <rect x="464" y="400" width="464" height="80" rx="6" fill="#151e27" stroke="#708696"/>
@@ -116,7 +116,7 @@
         <text class="sub" x="696" y="457" text-anchor="middle">Tablas de páginas Sv48 y páginas del guest</text>
       </g>
 
-      <text class="note" x="1064" y="302">El ELF vive en memoria del guest;</text>
+      <text class="note" x="1064" y="302">El ELF vive en el invitado;</text>
       <text class="note" x="1064" y="318">no es otro módulo Wasm.</text>
       <text class="note" x="424" y="510">Linux mantiene las tablas; kwemu las recorre y devuelve los fallos al kernel.</text>
       <line x1="32" y1="592" x2="1240" y2="592" stroke="#34434f"/>
@@ -132,9 +132,11 @@
     </svg>
   </div>
   <footer>
-    Fuentes: <a href="../../js/core/instance.ts">createKernelOn()</a> ·
+    <p>En el escritorio, <code>?wisp=…</code> selecciona el relay de red del invitado. <code>gnx start debian</code> se ejecuta en Node, fuera de esa shell.</p>
+    Fuentes: <a href="../../js/core/create-kernel.ts">createKernelOn()</a> ·
     <a href="../../js/core/kernel.ts">imports y arranque</a> ·
     <a href="../../include/kw_emu.h">contrato de kwemu</a> ·
+    <a href="../../web/src/net.ts">red del escritorio</a> ·
     <a href="../../src/a64/run.zig">bucle AArch64</a>
     <nav aria-label="Vistas de arquitectura">
       <span aria-current="page">01 / Runtime</span>
