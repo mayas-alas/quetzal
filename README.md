@@ -1,56 +1,48 @@
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <!-- Copyright (C) 2026 GNX contributors -->
 
-<img src="web/public/gnx.svg" alt="" width="56">
+# GNX · Clúster PVE
 
-# GNX
+El MVP de Quetzal levanta un laboratorio PVE de dos nodos con la imagen
+`tailnet-proxmox`. La CLI usa `pvecm create` y `pvecm add`. La aceptación
+requiere que **ambos nodos** reporten `pve-a` y `pve-b` en línea y quorum,
+sin forzar votos ni desactivar la comprobación del certificado de unión.
 
-GNX abre un perfil Linux como sesión y entrega un enlace cuando responde el servicio. **El PoC** es un preview, no un MVP cerrado: ya se comprobó `debian`, una sesión efímera ARM64 que sirve una página por un enlace local, y la consulta de su disponibilidad con LangGraph. `notas` y `compute` se pueden consultar en el catálogo, pero su ejecución, la persistencia de Notas y el selector de escritorio quedan pendientes en el [primer ciclo](docs/primer-ciclo.md).
+El [preview anterior](https://github.com/mayas-alas/quetzal/tree/legacy-gnx-preview)
+conserva Debian en Wasm, `--shell`, Memos y el escritorio. El primer corte
+de este MVP solo cubre el laboratorio Linux local. Kubernetes, pestañas,
+PVE en el navegador, invitados QEMU/LXC, HA y adopción de nodos existentes
+quedan fuera.
 
-El alcance de producto se mantiene en [**De la receta al enlace**](docs/alcance.html). Esta guía cubre el uso del PoC; también está disponible como [README visual](README.html). El primer ciclo reúne decisiones y pruebas para los siguientes perfiles.
+La [imagen publicada](https://github.com/mayas-alas/tailnet-proxmox/pkgs/container/tailnet-proxmox)
+se usa por digest. Su CI acredita un nodo y KVM; el quorum de dos nodos
+se prueba por separado aquí.
 
-## Probar el preview de GNX
+## Uso del laboratorio
 
-Descarga `gnx-kernel.tgz`, `gnx-cli.tgz`, `debian.erofs`, `SHA256SUMS` y `BUILD.json` de una misma prerelease en [GitHub Releases](https://github.com/mayas-alas/quetzal/releases); una prerelease puede no aparecer como última versión estable. La [corrida 46064988630](https://github.com/mayas-alas/quetzal/actions/runs/46064988630) publicó el PoC. [GitHub Actions](https://github.com/mayas-alas/quetzal/actions/workflows/release.yml) conserva la validación; Releases es el canal de descarga.
-
-En un directorio de proyecto, con Node 24 o posterior y `sha256sum` de GNU, comprueba que las tres entradas descargadas muestran `OK` y usa `BUILD.json` para identificar la revisión:
+En Linux **x86-64**, con Node 24 o posterior, Docker Engine, Compose v2
+y `/dev/fuse` disponible:
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
-npm install ./gnx-kernel.tgz ./gnx-cli.tgz
-npx gnx perfiles
-npx gnx plan debian
-npx gnx guia debian
-GNX_DISTRO_DIR="$PWD" npx gnx start debian
+node cli/gnx.mjs cluster up
+node cli/gnx.mjs cluster status
+node cli/gnx.mjs cluster stop
 ```
 
-`plan` y `guia` consultan la receta. `start` imprime el enlace `127.0.0.1` después de verificarlo por HTTP; `Ctrl+C` termina la sesión. Si la versión instalada tiene una publicación con la imagen, puedes omitir `GNX_DISTRO_DIR`: el SDK descarga Debian de esa versión y verifica tamaño y SHA-256.
+`up` administra el proyecto Compose dedicado `gnx-pve-lab`. Usa dos
+contenedores privilegiados en una red interna (`172.28.253.0/24`) y
+volúmenes separados para la base de datos de PVE. No publica el panel
+ni adopta nodos externos. KVM no es necesario para comprobar la membresía:
+este flujo no arranca invitados. `stop` conserva los contenedores y
+volúmenes; `up` vuelve a comprobar su estado al iniciar.
 
-Para probar el escritorio, descarga `gnx-desktop.tar.gz` de la misma prerelease, verifica también su entrada en `SHA256SUMS`, extráelo y ejecuta `node server/index.mjs` desde ese directorio. El escritorio puede arrancar un invitado en un navegador compatible; su selector aún no usa el contrato de perfiles de Node.
+## Comprobaciones
 
-## SDK
+`node --test` comprueba la lectura de estado y la espera hasta que haya
+quorum. El workflow **PVE lab** levanta la imagen real, consulta la
+membresía desde ambos nodos y elimina solo su laboratorio efímero.
 
-El SDK GNX abre la sesión y LangGraph consulta su disponibilidad. Para manejar directamente la consola, los discos o el ciclo de la VM, usa el [SDK de máquina](js/node.ts) del paquete `@mayas-alas/gnx-kernel`.
-
-```js
-import { createGnx } from "@mayas-alas/gnx/runtime";
-import { createAvailabilityGraph } from "@mayas-alas/gnx/graph";
-
-const gnx = createGnx({ distroDir: process.cwd() });
-const session = await gnx.start("debian");
-try {
-  const graph = createAvailabilityGraph(gnx);
-  const { output } = await graph.invoke({ profile: session.profile, session: session.id });
-  console.log(output.availability, output.url);
-  // Usa el enlace antes de cerrar la sesión.
-} finally {
-  await session.stop();
-}
-```
-
-## Fuentes y procedencia
-
-- **Config first:** [`cli/profiles.json`](cli/profiles.json) declara las recetas. [`guest/base`](guest/base) contiene el arranque común y [`guest/distro/debian/rootfs`](guest/distro/debian/rootfs) refleja las rutas instaladas en el invitado.
-- **Build:** [GNX ingest](.github/workflows/release.yml) compila en Linux desde un checkout, prueba los paquetes instalados y registra la revisión en `BUILD.json`.
-
-La [CLI propia](cli/LICENSE) no ofrece una licencia pública en esta versión. El código reutilizado y las dependencias mantienen sus avisos y licencias, documentados en [THIRD-PARTY.md](THIRD-PARTY.md).
+La espera acotada se adaptó de [Tabernetes](third_party/tabernetes/wait.mjs)
+y conserva su [licencia MIT](third_party/tabernetes/LICENSE). Las
+operaciones de membresía siguen siendo las de
+[`pvecm`](https://pve.proxmox.com/pve-docs/pvecm.1.html).

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 GNX contributors
+name: PVE lab
+
+on:
+  push:
+    branches: [main, mvp/pve]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pve-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cluster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Validate CLI and Compose
+        run: |
+          node --test
+          docker compose -f lab/compose.yaml config --quiet
+          if [[ ! -c /dev/fuse ]]; then sudo modprobe fuse; fi
+          test -c /dev/fuse
+      - name: Create the cluster once and verify that up is repeatable
+        run: |
+          node cli/gnx.mjs cluster up
+          node cli/gnx.mjs cluster up
+          node cli/gnx.mjs cluster status
+      - name: Verify quorum with the native CLI on both nodes
+        run: |
+          for node in pve-a pve-b; do
+            docker compose -f lab/compose.yaml exec -T "$node" pvecm status | tee "$node-status.txt"
+            grep -Eq '^Quorate:[[:space:]]+Yes[[:space:]]*$' "$node-status.txt"
+            docker compose -f lab/compose.yaml exec -T "$node" pvecm nodes
+          done
+      - name: Inspect a failed lab
+        if: failure()
+        run: |
+          docker compose -f lab/compose.yaml ps -a
+          docker compose -f lab/compose.yaml logs --tail 100
+          for node in pve-a pve-b; do
+            docker compose -f lab/compose.yaml exec -T "$node" journalctl -u corosync -u pve-cluster -n 60 --no-pager || true
+          done
+      - name: Remove the ephemeral runner's lab
+        if: always()
+        run: docker compose -f lab/compose.yaml down --volumes

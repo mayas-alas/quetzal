@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 GNX contributors
+name: gnx-pve-lab
+
+x-node: &node
+  image: ghcr.io/mayas-alas/tailnet-proxmox@sha256:3da7e2c7056c6fd80a5995e3486698c0a7c2563a09e3f7d3996e0f3027d7d28e
+  platform: linux/amd64
+  privileged: true
+  shm_size: 1g
+  devices:
+    - /dev/fuse:/dev/fuse
+  environment:
+    NETWORK: "N"
+    REQUIRE_KVM: "N"
+    PASSWORD_HASH: "!"
+  stop_grace_period: 60s
+
+services:
+  pve-a:
+    <<: *node
+    hostname: pve-a
+    volumes:
+      - a-cluster:/var/lib/pve-cluster
+    networks:
+      corosync:
+        ipv4_address: 172.28.253.10
+  pve-b:
+    <<: *node
+    hostname: pve-b
+    volumes:
+      - b-cluster:/var/lib/pve-cluster
+    networks:
+      corosync:
+        ipv4_address: 172.28.253.11
+
+networks:
+  corosync:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.253.0/24
+
+volumes:
+  a-cluster:
+  b-cluster:
