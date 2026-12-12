@@ -30,8 +30,8 @@ publicación, el build de Debian y las entradas del SDK.
 bundle del mismo corte: la [ABI kernel–emulador](https://github.com/pithings/unkernel/blob/60e46a0/include/kw_emu.h)
 pasa de 4 a 7 y el [SDK requiere Node 24.20 o posterior](https://github.com/pithings/unkernel/pull/324).
 Conservar en GNX el contrato perfil–sesión–enlace, la consulta de LangGraph y la
-publicación con `BUILD.json` y `SHA256SUMS`. La comparación y la lectura de
-fuentes están comprobadas; el build y las pruebas del candidato están pendientes.
+publicación con `BUILD.json` y `SHA256SUMS`. El build y las pruebas del
+candidato pasaron en la rama de integración.
 
 ## Puerta del PoC: Debian por enlace local
 
@@ -79,7 +79,8 @@ El [candidato `bd10b39`](https://github.com/mayas-alas/quetzal/commit/bd10b39aee
 pasó la prueba del paquete instalado en Node 26.15.0 con el bundle publicado
 de unkernel `8c60aa6` y el Debian del PoC GNX. La
 [corrida Linux sin publicación](https://github.com/mayas-alas/quetzal/actions/runs/48915848579)
-queda como evidencia del build desde fuentes y sus propios paquetes.
+compiló desde fuentes, pasó la prueba con sus propios paquetes y subió los
+artefactos a Actions.
 
 En una prueba separada con el SDK del candidato, el bundle y el Debian
 publicados de unkernel `8c60aa6`, se verificaron systemd como PID 1,
@@ -97,7 +98,9 @@ Node 26.15.0, el SDK candidato empaquetado con ese mismo bundle y la
 imagen Debian GNX `8ad63da` en solo lectura. Confirmó systemd 257.13,
 Podman 5.4.2 y las dos reaperturas. La
 [corrida Linux con `notes: true`](https://github.com/mayas-alas/quetzal/actions/runs/48916824327)
-repite la prueba con el bundle y la imagen generados desde el candidato.
+también pasó: con Node 26.13.1, el bundle y la imagen generados desde el
+candidato, recuperó la nota guardada y la siguiente sesión efímera empezó
+vacía. Esta corrida no publicó una prerelease.
 
 Para reproducirlo, copiar [`notes-smoke.mjs`](../cli/test/notes-smoke.mjs) al
 directorio donde esté instalado `@mayas-alas/gnx-kernel` y ejecutar
