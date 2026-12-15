@@ -1,6 +1,6 @@
 # <img src="docs/quetzal.svg" width="38" alt=""> Quetzal
 
-Quetzal ejecuta cada sesión de Chrome en una microVM. Una persona autorizada puede usar noVNC para intervenir en el escritorio donde trabaja el agente.
+Quetzal permite ejecutar tareas web de agentes en microVMs aisladas, con políticas de red, auditoría y acceso humano autorizado. Un operador puede intervenir por noVNC en el mismo escritorio, sin publicar la API de control.
 
 [Ejemplo de uso](docs/quetzal.html) · [Arquitectura interactiva](docs/architecture.html) · [Resumen técnico](docs/architecture.md)
 
@@ -8,7 +8,7 @@ Descarga cualquiera de las dos presentaciones HTML y ábrela sin conexión. Usa 
 
 | Tu objetivo | Punto de partida |
 | --- | --- |
-| Aislar cuentas o proyectos de Chrome | [Crear una sesión en Linux con KVM](apps/browser-host/README.md#primera-sesión) |
+| Aislar cuentas o proyectos web | [Crear una sesión en Linux con KVM](apps/browser-host/README.md#primera-sesión) |
 | Compartir el escritorio de esa microVM | [Publicar noVNC con Fungi y comprobar QUIC](apps/browser-host/README.md#compartir-una-sesión-con-otra-persona) |
 | Automatizar desde tu equipo | [SDK de Python](sdk/python/README.md), [Go](sdk/go/README.md) o [MCP](apps/browser-host/README.md#automatizar-y-revisar) |
 | Conectar un servicio privado por nombre | [Abrir un servicio de Fungi](apps/service-access/README.md) |
@@ -23,10 +23,18 @@ Descarga cualquiera de las dos presentaciones HTML y ábrela sin conexión. Usa 
 
 | Paquete | Qué funciona sin descargar componentes en destino |
 | --- | --- |
-| Linux x86_64 | Cliente y [anfitrión KVM](apps/browser-host/README.md#instalar-sin-conexión). Incluye Firecracker, kernel, imagen de Chrome e `install.sh`; requiere KVM y herramientas del sistema preinstaladas. |
+| Linux x86_64 | Cliente y [anfitrión KVM](apps/browser-host/README.md#instalar-sin-conexión). Incluye Firecracker, kernel, imagen de Chromium e `install.sh`; requiere KVM y herramientas del sistema preinstaladas. |
 | Linux ARM64, macOS ARM64 y Windows x86_64 | Cliente de control y acceso a Fungi, con los auxiliares incluidos. No alojan una microVM ni incluyen su imagen. |
 
 En `v0.1.0-beta.3` los clientes ocupan entre 17,6 y 19,4 MiB; el paquete con la microVM ocupa 562,6 MiB. Instalar sin internet no vuelve offline un sitio público ni sustituye la conexión entre pares de Fungi.
+
+## Componentes
+
+- `apps/browser-host/`: ejecución de sesiones, políticas, API, MCP y panel.
+- `apps/service-access/`: acceso privado entre dispositivos mediante Fungi.
+- `sdk/`: clientes reutilizables de la API en Go y Python.
+- [`workflows/`](workflows/README.md): integraciones operativas agrupadas por dominio y capacidad.
+- `scripts/`: preparación, instalación y empaquetado local.
 
 ## Compartir una sesión
 

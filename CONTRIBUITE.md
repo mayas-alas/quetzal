@@ -30,13 +30,15 @@ cargo fetch --locked
 cargo fetch --locked --manifest-path apps/service-access/Cargo.toml
 ```
 
-Para **Linux x86_64**, prepara una sola vez la imagen limpia y sus insumos, en un equipo de preparación conectado. Conserva el directorio y su manifiesto para reutilizarlos; nunca uses discos de sesiones reales.
+Para **Linux x86_64**, prepara la imagen limpia y sus insumos en un equipo conectado con `debootstrap`, `debian-archive-keyring`, `ca-certificates`, `curl`, `xz-utils` y `e2fsprogs`. El script prepara Debian 13 y Chromium por defecto. Conserva el directorio y su manifiesto para reutilizarlos; nunca uses discos de sesiones reales.
 
 ```sh
 sudo bash scripts/prepare-host.sh DIR
 python scripts/package.py build linux-x86_64 FUNGI_ARCHIVE OUTPUT --host-dir DIR
 python scripts/package.py verify OUTPUT --platform linux-x86_64
 ```
+
+Para reproducir un entorno anterior, `sudo bash scripts/prepare-host.sh DIR chrome` conserva la receta de Google Chrome. No mezcles plantillas ni versiones de una misma plataforma en el directorio de salida.
 
 Para Linux ARM64, macOS ARM64 o Windows x86_64, usa el comando `build` con su plataforma y omite `--host-dir`: producen clientes sin KVM. `build` usa Cargo con `--locked --offline`, no descarga insumos y falla si falta alguno.
 
