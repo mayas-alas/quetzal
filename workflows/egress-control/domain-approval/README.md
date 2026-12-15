@@ -2,7 +2,7 @@
 
 This lab workflow demonstrates Quetzal's built-in ask mode. It is not an independent security boundary or a production policy.
 
-Run it from the repository root with Python 3.10+ and an authorized [Gnxbox host](../../../apps/browser-host/README.md) with KVM, the built-in proxy, and an installed browser template:
+Run it from the repository root with Python 3.10+ and an authorized [Gnxbox host](../../../apps/runtime/README.md) with KVM, the built-in proxy, and an installed browser template:
 
 ```sh
 python -m pip install -e sdk/python

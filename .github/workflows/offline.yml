@@ -38,11 +38,11 @@ jobs:
         with:
           workspaces: |
             . -> target/package/gnxbox
-            apps/service-access -> ../../target/package/quetzal-access
+            apps/access -> ../../target/package/quetzal-access
       - name: Fetch locked Cargo dependencies
         run: |
           cargo fetch --locked
-          cargo fetch --locked --manifest-path apps/service-access/Cargo.toml
+          cargo fetch --locked --manifest-path apps/access/Cargo.toml
       - name: Install Chromium guest preparation tools
         if: matrix.platform == 'linux-x86_64'
         run: |

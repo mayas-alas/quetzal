@@ -79,28 +79,30 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);flex-wrap:wrap}
 
 <article id="mapa" data-title="Panorama">
 <div class="index">01 / Arquitectura</div>
-<div class="intro"><h2>Una sesión aislada. <em>Dos formas de entrar.</em></h2><p>El agente trabaja por API. Cuando una decisión requiere a una persona, Quetzal comparte el escritorio de esa misma microVM sin publicar la API de control.</p></div>
+<div class="intro"><h2>Autonomía controlada. <em>Dos responsabilidades.</em></h2><p>Runtime aísla la ejecución y aplica políticas. Access conecta dispositivos autorizados sin exponer el plano de control. El navegador es la primera capacidad del Runtime, no un requisito para abrir un servicio privado.</p></div>
 <figure>
 <div class="canvas" tabindex="0" role="region" aria-label="Diagrama: Panorama">
-<svg viewBox="0 0 1120 340" role="group" aria-label="El cliente de automatización llega al navegador mediante gnxbox. El operador usa el visor noVNC por Fungi. Ambos trabajan en la misma microVM.">
-<rect x="8" y="8" width="264" height="322" rx="12" class="zone"/><text class="bound" x="26" y="32" text-anchor="start">01  /  EQUIPO CLIENTE</text>
-<rect x="380" y="8" width="280" height="322" rx="12" class="zone"/><text class="bound" x="398" y="32" text-anchor="start">02  /  HOST LINUX</text>
-<rect x="768" y="8" width="344" height="322" rx="12" class="zone"/><text class="bound" x="786" y="32" text-anchor="start">03  /  MICROVM · KVM</text>
-<path class="wire call" d="M248 110H404"/>
-<text class="linktext call-label" x="326" y="99" text-anchor="middle">HTTP · MCP</text><path class="wire call" d="M636 110H792"/>
-<text class="linktext call-label" x="714" y="99" text-anchor="middle">CDP</text><path class="wire main" d="M248 260H404"/>
-<text class="linktext main-label" x="326" y="249" text-anchor="middle">QUIC · TCP</text><path class="wire main" d="M636 260H792"/>
-<text class="linktext main-label" x="714" y="249" text-anchor="middle">WEBSOCKET</text><a href="#agentes" aria-label="Automatización: abrir capítulo"><g transform="translate(32 63)" class="node "><rect x="0" y="0" width="216" height="94" rx="8" class="body"/><rect x="12" y="10" width="60" height="19" rx="3" class="token"/><text class="kind" x="42" y="24" text-anchor="middle">AGENTE</text><text class="title" x="108" y="54" text-anchor="middle">Automatización</text><text class="mono" x="108" y="77" text-anchor="middle">SDK o DevTools MCP</text><text class="open" x="202" y="25" text-anchor="end">↗</text></g></a>
-<a href="#acceso" aria-label="gnxbox access: abrir capítulo"><g transform="translate(32 213)" class="node "><rect x="0" y="0" width="216" height="94" rx="8" class="body"/><rect x="12" y="10" width="67" height="19" rx="3" class="token"/><text class="kind" x="45" y="24" text-anchor="middle">PERSONA</text><text class="title" x="108" y="54" text-anchor="middle">gnxbox access</text><text class="mono" x="108" y="77" text-anchor="middle">Navegador local</text><text class="open" x="202" y="25" text-anchor="end">↗</text></g></a>
-<a href="#api" aria-label="gnxbox: abrir capítulo"><g transform="translate(404 63)" class="node "><rect x="0" y="0" width="232" height="94" rx="8" class="body"/><rect x="12" y="10" width="67" height="19" rx="3" class="token"/><text class="kind" x="45" y="24" text-anchor="middle">CONTROL</text><text class="title" x="116" y="54" text-anchor="middle">gnxbox</text><text class="mono" x="116" y="77" text-anchor="middle">API de sesiones</text><text class="open" x="218" y="25" text-anchor="end">↗</text></g></a>
-<a href="#novnc" aria-label="Visor compartido: abrir capítulo"><g transform="translate(404 213)" class="node focus"><rect x="0" y="0" width="232" height="94" rx="8" class="body"/><rect x="12" y="10" width="53" height="19" rx="3" class="token"/><text class="kind" x="38" y="24" text-anchor="middle">FUNGI</text><text class="title" x="116" y="54" text-anchor="middle">Visor compartido</text><text class="mono" x="116" y="77" text-anchor="middle">share-novnc</text><text class="open" x="218" y="25" text-anchor="end">↗</text></g></a>
-<rect x="792" y="63" width="296" height="244" rx="8" class="vm"/><text class="large" x="940" y="106" text-anchor="middle">Navegador</text><text class="mono" x="940" y="130" text-anchor="middle">Una sesión · un perfil</text><path class="rule" d="M812 150H1068"/>
-<rect x="820" y="169" width="240" height="46" rx="5" class="chip"/><text class="title" x="940" y="198" text-anchor="middle">Control de página</text><rect x="820" y="235" width="240" height="46" rx="5" class="highlight"/><text class="title" x="940" y="264" text-anchor="middle">Escritorio noVNC</text></svg>
+<svg viewBox="0 0 1120 340" role="group" aria-label="SDK y workflows consumen la API del Runtime, que ejecuta Chromium en KVM. Access usa Fungi para conectar con un servicio autorizado, incluido noVNC si se publica.">
+<rect x="8" y="8" width="264" height="320" rx="12" class="zone"/><text class="bound" x="26" y="33">01 / CONSUMO</text>
+<rect x="380" y="8" width="280" height="320" rx="12" class="zone"/><text class="bound" x="398" y="33">02 / COMPONENTES</text>
+<rect x="768" y="8" width="344" height="320" rx="12" class="zone"/><text class="bound" x="786" y="33">03 / DESTINO</text>
+<path class="wire call" d="M248 110H404M636 110H792"/>
+<path class="wire main" d="M248 254H404M636 254H792"/>
+<text class="linktext call-label" x="326" y="99" text-anchor="middle">API · MCP</text>
+<text class="linktext call-label" x="714" y="99" text-anchor="middle">FIRECRACKER</text>
+<text class="linktext main-label" x="326" y="243" text-anchor="middle">PUERTO LOCAL</text>
+<text class="linktext main-label" x="714" y="243" text-anchor="middle">P2P</text>
+<a href="#api" aria-label="SDK y workflows: abrir capítulo"><g transform="translate(32 63)" class="node"><rect width="216" height="94" rx="8" class="body"/><text class="title" x="108" y="43" text-anchor="middle">SDK y workflows</text><text class="mono" x="108" y="68" text-anchor="middle">Decisiones y llamadas</text></g></a>
+<a href="#sesiones" aria-label="Runtime: abrir capítulo"><g transform="translate(404 63)" class="node"><rect width="232" height="94" rx="8" class="body"/><text class="title" x="116" y="43" text-anchor="middle">Runtime</text><text class="mono" x="116" y="68" text-anchor="middle">Ejecución y política</text></g></a>
+<g transform="translate(792 63)" class="node"><rect width="296" height="94" rx="8" class="body"/><text class="title" x="148" y="43" text-anchor="middle">Sesión web aislada</text><text class="mono" x="148" y="68" text-anchor="middle">Chromium en KVM</text></g>
+<a href="#acceso" aria-label="Operador: abrir capítulo de acceso"><g transform="translate(32 207)" class="node"><rect width="216" height="94" rx="8" class="body"/><text class="title" x="108" y="43" text-anchor="middle">Operador</text><text class="mono" x="108" y="68" text-anchor="middle">Cliente autorizado</text></g></a>
+<a href="#acceso" aria-label="Access: abrir capítulo"><g transform="translate(404 207)" class="node focus"><rect width="232" height="94" rx="8" class="body"/><text class="title" x="116" y="43" text-anchor="middle">Access</text><text class="mono" x="116" y="68" text-anchor="middle">Conectividad por Fungi</text></g></a>
+<a href="#novnc" aria-label="noVNC como servicio: abrir capítulo"><g transform="translate(792 207)" class="node focus"><rect width="296" height="94" rx="8" class="body"/><text class="title" x="148" y="43" text-anchor="middle">Servicio privado</text><text class="mono" x="148" y="68" text-anchor="middle">noVNC si se comparte</text></g></a>
+</svg>
 </div>
 <figcaption>
-<span class="key"><i class="call" aria-hidden="true"></i>Automatización</span>
-<span class="key"><i class="main" aria-hidden="true"></i>Intervención humana</span>
-<span class="key"><i class="zone" aria-hidden="true"></i>Entorno de ejecución</span>
+<span class="key"><i class="call" aria-hidden="true"></i>Ejecución y control</span>
+<span class="key"><i class="main" aria-hidden="true"></i>Conectividad privada</span>
 <span class="key"><i class="jump" aria-hidden="true"></i>Abrir capítulo</span>
 <button class="zoom">Ampliar diagrama</button>
 </figcaption>
@@ -110,7 +112,7 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);flex-wrap:wrap}
 <div><dt>Conserva el punto de trabajo</dt><dd>Guarda memoria y disco antes de una tarea. Después, compara los archivos o vuelve al estado guardado.</dd></div>
 <div><dt>Abre un servicio por su nombre</dt><dd>Escribe <code>panel@nas</code> y usa la dirección local que devuelve gnxbox access. Fungi mantiene la conexión.</dd></div>
 </dl>
-<details><summary>Cómo encajan los componentes</summary><code>gnxbox access · gnxbox fungi daemon</code>Los SDK de Go y Python usan la API HTTP. Para abrir un servicio, gnxbox access se comunica con el daemon local de Fungi.</details>
+<details><summary>Cómo se traduce al repositorio</summary><code>apps/runtime · apps/access · sdk · workflows</code>El Runtime aplica políticas. Los SDK solo consumen su API. Los workflows se organizan por dominio: «control de salida / aprobación por dominio» es el flujo de referencia. Access opera con el daemon local de Fungi y no requiere una sesión de navegador.</details>
 </article>
 
 <article id="sesiones" data-title="MicroVM y sesiones">
@@ -212,7 +214,7 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);flex-wrap:wrap}
 <path class="wire main" d="M224 146H306q8 0 8 -8V99q0 -8 8 -8H404"/>
 <g transform="translate(404 44)" class="node focus"><rect x="0" y="0" width="244" height="94" rx="8" class="body"/><rect x="12" y="10" width="39" height="19" rx="3" class="token"/><text class="kind" x="31" y="24" text-anchor="middle">MCP</text><text class="title" x="122" y="54" text-anchor="middle">MCP de control</text><text class="mono" x="122" y="77" text-anchor="middle">gnxbox mcp</text></g>
 <path class="wire main" d="M648 91H844"/>
-<text class="linktext main-label" x="746" y="80" text-anchor="middle">STDIO / HTTP</text><g transform="translate(844 44)" class="node "><rect x="0" y="0" width="256" height="94" rx="8" class="body"/><rect x="12" y="10" width="60" height="19" rx="3" class="token"/><text class="kind" x="42" y="24" text-anchor="middle">SESIÓN</text><text class="title" x="128" y="54" text-anchor="middle">Browser Host</text><text class="mono" x="128" y="77" text-anchor="middle">Sesiones y permisos</text></g>
+<text class="linktext main-label" x="746" y="80" text-anchor="middle">STDIO / HTTP</text><g transform="translate(844 44)" class="node "><rect x="0" y="0" width="256" height="94" rx="8" class="body"/><rect x="12" y="10" width="60" height="19" rx="3" class="token"/><text class="kind" x="42" y="24" text-anchor="middle">SESIÓN</text><text class="title" x="128" y="54" text-anchor="middle">Runtime</text><text class="mono" x="128" y="77" text-anchor="middle">Sesiones y permisos</text></g>
 <path class="wire call" d="M224 194H306q8 0 8 8V241q0 8 8 8H404"/>
 <g transform="translate(404 202)" class="node "><rect x="0" y="0" width="244" height="94" rx="8" class="body"/><rect x="12" y="10" width="39" height="19" rx="3" class="token"/><text class="kind" x="31" y="24" text-anchor="middle">MCP</text><text class="title" x="122" y="54" text-anchor="middle">DevTools MCP</text><text class="mono" x="122" y="77" text-anchor="middle">gnxbox cdp-mcp</text></g>
 <path class="wire call" d="M648 249H844"/>
@@ -328,7 +330,7 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);flex-wrap:wrap}
 
 <article id="acceso" data-title="Servicios privados">
 <div class="index">09 / Despliegue</div>
-<div class="intro"><h2>Un servicio remoto <em>en un puerto local.</em></h2><p>La CLI solicita el acceso y termina. Fungi mantiene el puerto abierto para tu aplicación hasta que cierres la conexión. Esta ruta funciona sin Browser Host.</p></div>
+<div class="intro"><h2>Un servicio remoto <em>en un puerto local.</em></h2><p>La CLI solicita el acceso y termina. Fungi mantiene el puerto abierto para tu aplicación hasta que cierres la conexión. Esta ruta funciona sin Runtime.</p></div>
 <figure>
 <div class="canvas" tabindex="0" role="region" aria-label="Diagrama: Servicios privados">
 <svg viewBox="0 0 1120 340" role="img" aria-label="La CLI configura el daemon por gRPC. La aplicación usa un puerto TCP local y Fungi enlaza con el servicio autorizado.">

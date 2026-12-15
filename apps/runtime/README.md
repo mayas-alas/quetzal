@@ -1,4 +1,4 @@
-# Quetzal Browser Host
+# Quetzal Runtime
 
 `gnxbox` ejecuta una sesión de navegador por microVM y permite que un agente y una persona trabajen en el mismo escritorio. El host requiere Linux x86_64 con KVM. En Linux ARM64, macOS ARM64 y Windows x86_64 solo se ejecuta el cliente.
 

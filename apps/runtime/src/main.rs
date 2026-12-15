@@ -27,7 +27,7 @@ use std::path::PathBuf;
 #[command(
     name = "gnxbox",
     version,
-    about = "Quetzal Browser Host: isolated browser sessions, MCP automation and private noVNC sharing"
+    about = "Quetzal Runtime: isolated execution, policy enforcement and automation"
 )]
 struct Cli {
     #[command(subcommand)]

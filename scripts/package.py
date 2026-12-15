@@ -17,7 +17,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFESTS = ("apps/browser-host/Cargo.toml", "apps/service-access/Cargo.toml")
+MANIFESTS = ("apps/runtime/Cargo.toml", "apps/access/Cargo.toml")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:beta|rc)(?:\.[1-9][0-9]*)?)?")
 
 

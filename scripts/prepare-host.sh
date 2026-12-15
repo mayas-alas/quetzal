@@ -46,7 +46,7 @@ SUMS
   chmod 0755 firecracker
 )
 
-GNXBOX_DIR="$PWD" GNXBOX_IMAGE_SIZE=4G bash "$repo/apps/browser-host/templates/$template/build.sh"
+GNXBOX_DIR="$PWD" GNXBOX_IMAGE_SIZE=4G bash "$repo/apps/runtime/templates/$template/build.sh"
 mv "$work/firecracker" "$work/vmlinux" .
 sha256sum firecracker vmlinux "templates/$template/rootfs.ext4" "templates/$template/template.json" > "$work/SHA256SUMS.txt"
 mv "$work/SHA256SUMS.txt" .
