@@ -255,10 +255,21 @@ async fn viewer_ws(
         }
         Err(_) => return Err(unreachable()),
     };
-    Ok(ws.protocols(["binary"]).on_upgrade(move |browser| bridge(browser, guest)))
+    Ok(ws
+        .protocols(["binary"])
+        .on_upgrade(move |browser| bridge(browser, guest, meta.pid)))
 }
 
-async fn bridge(browser: WebSocket, guest: GuestSocket) {
+async fn wait_for_guest_exit(pid: i32) {
+    loop {
+        if !session::pid_alive(pid) {
+            return;
+        }
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+}
+
+async fn bridge(browser: WebSocket, guest: GuestSocket, pid: i32) {
     let (mut browser_tx, mut browser_rx) = browser.split();
     let (mut guest_tx, mut guest_rx) = guest.split();
     let to_guest = async {
@@ -298,6 +309,12 @@ async fn bridge(browser: WebSocket, guest: GuestSocket) {
     let close = tokio::select! {
         close = to_guest => Either::Left(close),
         close = to_browser => Either::Right(close),
+        // Killing Firecracker removes the TAP without closing the guest TCP
+        // socket. Do not leave an authenticated viewer waiting for a TCP timeout.
+        _ = wait_for_guest_exit(pid) => Either::Right(Some(CloseFrame {
+            code: 1001,
+            reason: "Session stopped".into(),
+        })),
     };
     // Propagate the real close code/reason, and flush the automatic close reply
     // on the originating hop. Do not wait indefinitely for either peer.

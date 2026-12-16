@@ -26,7 +26,7 @@
   <p id="hint">Copy the VNC password from the Quetzal panel, then paste it here.</p>
   <form id="login" autocomplete="off" aria-describedby="hint">
     <label for="password">VNC password</label>
-    <input id="password" type="password" required>
+    <input id="password" type="password" required disabled>
     <button id="connect" disabled>Connect</button>
   </form>
   <div class="controls" id="controls" hidden>
@@ -124,7 +124,7 @@
         showLogin(failure || (event.detail.clean ? "Disconnected" : "Could not reach the session or the connection was lost. If retrying fails, reopen the viewer from the Quetzal panel."));
       });
     });
-    $("connect").disabled = false;
+    password.disabled = $("connect").disabled = false;
     status.textContent = "Ready to connect";
   } catch {
     status.textContent = "Could not load the viewer. Reopen it from the Quetzal panel and try again.";
